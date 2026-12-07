@@ -1,0 +1,22 @@
+{
+  "mimeTypes": {
+    ".apk": "application/vnd.android.package-archive"
+  },
+  "routes": [
+    {
+      "route": "/DigitalShelf.apk",
+      "headers": {
+        "Content-Disposition": "attachment; filename=\"DigitalShelf.apk\"",
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
+      "route": "/apk.json",
+      "headers": { "Cache-Control": "no-cache" }
+    },
+    {
+      "route": "/index.html",
+      "headers": { "Cache-Control": "no-cache" }
+    }
+  ]
+}

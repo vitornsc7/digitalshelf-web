@@ -13,7 +13,7 @@ npm run dev
 
 1. Em **Registros de aplicativo** (Microsoft Entra), use o registro do app Android ou crie um que aceite contas pessoais da Microsoft.
 2. Em **Autenticação**, adicione a plataforma **Aplicativo de página única (SPA)** com o endereço do site como URI de redirecionamento:
-   - `https://vitornsc7.github.io/digitalshelf-web/`
+   - o endereço do site no Azure Static Web Apps (`https://<nome>.azurestaticapps.net/`)
    - `http://localhost:5173/` para desenvolvimento
 3. No site, abra **Ajustes**, cole o ID do aplicativo (cliente), conecte a conta e escolha a pasta das obras.
 
@@ -29,4 +29,4 @@ Copia o APK de `../digitalshelf/android/app/build/outputs/apk/release/app-releas
 
 ## Publicação
 
-Cada push na `main` publica o site no GitHub Pages pelo workflow `.github/workflows/deploy.yml`. Em **Settings › Pages** do repositório, escolha **GitHub Actions** como fonte.
+O site é hospedado no Azure Static Web Apps. Cada push na `main` dispara o workflow que o Azure criou em `.github/workflows/`, com `app_location: "/"` e `output_location: "dist"`. As regras de MIME e cache do APK ficam em `public/staticwebapp.config.json`.

@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "description": "Estante e estatísticas do DigitalShelf no navegador, sincronizadas com o OneDrive.",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
