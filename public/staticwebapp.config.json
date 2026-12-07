@@ -4,6 +4,14 @@
   },
   "routes": [
     {
+      "route": "/download",
+      "rewrite": "/index.html"
+    },
+    {
+      "route": "/download/",
+      "rewrite": "/index.html"
+    },
+    {
       "route": "/DigitalShelf.apk",
       "headers": {
         "Content-Disposition": "attachment; filename=\"DigitalShelf.apk\"",

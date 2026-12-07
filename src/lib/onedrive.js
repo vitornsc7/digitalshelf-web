@@ -36,7 +36,7 @@ export function useOneDrive() {
 
 export const isConnected = () => Boolean(state.refreshToken);
 export const clientId = () => state.clientId || "";
-export const redirectUri = () => `${window.location.origin}${window.location.pathname}`;
+export const redirectUri = () => `${window.location.origin}/`;
 
 export function setClientId(value) {
   const id = String(value || "").trim();

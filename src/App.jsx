@@ -62,9 +62,9 @@ function Navbar({ tab, onTab, loading, onRefresh }) {
               title="Atualizar a estante"
               onClick={onRefresh}
               disabled={loading}
-              className="hidden rounded p-1.5 text-olive-500 transition-colors hover:bg-olive-900/70 hover:text-white disabled:pointer-events-none sm:block"
+              className="hidden size-8 items-center justify-center rounded text-lg leading-none text-olive-500 transition-colors hover:bg-olive-900/70 hover:text-white disabled:pointer-events-none sm:flex"
             >
-              {loading ? <Spinner className="text-lg" /> : <PiArrowClockwise className="text-lg" />}
+              {loading ? <Spinner /> : <PiArrowClockwise />}
             </button>
           )}
         </div>

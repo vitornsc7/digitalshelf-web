@@ -7,7 +7,7 @@ import { resolve } from "path";
 const { version } = JSON.parse(readFileSync(resolve(import.meta.dirname, "package.json"), "utf-8"));
 
 export default defineConfig({
-  base: "./",
+  base: "/",
   plugins: [react(), tailwindcss()],
   define: {
     __APP_VERSION__: JSON.stringify(version),

@@ -28,8 +28,8 @@ import {
 } from "../lib/onedrive";
 import { updateSettings, useSettings } from "../lib/settings";
 import { clearShelf, refreshShelf } from "../lib/store";
-import { formatSize } from "../lib/text";
 import { THEME_OPTIONS } from "../lib/theme";
+import { apkDetails, APK_URL, useApkInfo } from "../lib/apk";
 
 const INPUT =
   "w-full min-w-0 rounded border border-olive-800 bg-olive-900/70 px-3 py-2 font-mono text-sm text-olive-200 outline-none transition-colors placeholder:text-olive-600 focus:border-olive-400";
@@ -276,25 +276,17 @@ function FolderSection() {
 }
 
 function AndroidSection() {
-  const [apk, setApk] = useState(undefined);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("./apk.json", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .catch(() => null)
-      .then((info) => !cancelled && setApk(info));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const apk = useApkInfo();
 
   return (
     <div className="border-b border-olive-800 pb-8">
       <SectionTitle icon={PiAndroidLogo}>App Android</SectionTitle>
       <p className="mb-4 text-sm text-olive-500">
-        Leitor completo para celular e tablet, com a mesma estante. Abra esta página no Android, baixe o
-        APK e permita a instalação pelo navegador quando o sistema pedir.
+        Leitor completo para celular e tablet, com a mesma estante. No Android, abra{" "}
+        <a href="/download" className={LINK}>
+          {window.location.host}/download
+        </a>{" "}
+        para baixar e instalar.
       </p>
 
       {apk === undefined ? (
@@ -302,17 +294,13 @@ function AndroidSection() {
       ) : apk ? (
         <div className="flex flex-wrap items-center gap-3">
           <a
-            href="./DigitalShelf.apk"
+            href={APK_URL}
             download="DigitalShelf.apk"
             className="inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-sm font-medium text-snow transition-colors hover:bg-primary-hover"
           >
             <PiDownloadSimple className="text-lg" /> Baixar o app
           </a>
-          <span className="text-xs text-olive-500">
-            {[apk.version && `Versão ${apk.version}`, apk.size && formatSize(apk.size), apk.builtAt && new Date(apk.builtAt).toLocaleDateString("pt-BR")]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
+          <span className="text-xs text-olive-500">{apkDetails(apk)}</span>
         </div>
       ) : (
         <p className="text-sm text-olive-500">O APK ainda não foi publicado nesta página.</p>
