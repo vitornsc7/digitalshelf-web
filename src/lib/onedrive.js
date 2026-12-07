@@ -120,7 +120,7 @@ async function tokenRequest(params) {
 
 function tokenError(data) {
   const description = String(data?.error_description || "");
-  if (description.includes("AADSTS9002326") || description.includes("AADSTS9002327")) {
+  if (["AADSTS9002326", "AADSTS9002327", "AADSTS70002"].some((code) => description.includes(code))) {
     return "No Azure, adicione este endereço como plataforma “Aplicativo de página única (SPA)”, não como Web ou Mobile.";
   }
   if (description.includes("AADSTS50011")) {
