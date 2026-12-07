@@ -1,0 +1,171 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import * as onedrive from "./onedrive";
+import { readJson, writeJson } from "./storage";
+
+const CACHE_KEY = "digitalshelf-web:shelf";
+const COVER_CACHE = "digitalshelf-web-covers";
+
+const cached = readJson(CACHE_KEY);
+
+let store = {
+  shelf: cached?.rootId && cached.rootId === onedrive.getOneDrive().root?.id ? cached.shelf : null,
+  loading: false,
+  error: "",
+};
+const listeners = new Set();
+
+function update(changes) {
+  store = { ...store, ...changes };
+  for (const listener of listeners) listener();
+}
+
+export function useShelf() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => store,
+  );
+}
+
+function setShelf(shelf) {
+  const rootId = onedrive.getOneDrive().root?.id || null;
+  update({ shelf, error: "" });
+  writeJson(CACHE_KEY, shelf ? { rootId, shelf } : null);
+}
+
+export function clearShelf() {
+  setShelf(null);
+}
+
+let refreshing = null;
+
+export function refreshShelf() {
+  if (refreshing) return refreshing;
+  if (!onedrive.isConnected() || !onedrive.getOneDrive().root) return Promise.resolve();
+
+  update({ loading: true, error: "" });
+  refreshing = onedrive
+    .readShelf()
+    .then(setShelf, (error) => update({ error: error.message }))
+    .finally(() => {
+      refreshing = null;
+      update({ loading: false });
+    });
+  return refreshing;
+}
+
+export async function saveComic(comic, pendingCover, itemCovers = {}) {
+  const payload = { ...comic, removeCover: pendingCover?.type === "remove" };
+  delete payload.isNew;
+
+  let { result: saved, shelf } = await onedrive.saveComic(payload);
+  setShelf(shelf);
+
+  if (pendingCover?.type === "file") {
+    ({ shelf } = await onedrive.uploadCover(saved.id, pendingCover.data));
+    setShelf(shelf);
+  }
+
+  for (const [itemId, change] of Object.entries(itemCovers || {})) {
+    if (!saved.items.some((item) => item.id === itemId)) continue;
+    ({ shelf } = await onedrive.uploadItemCover(saved.id, itemId, change.type === "file" ? change.data : null));
+    setShelf(shelf);
+  }
+
+  return shelf.comics.find((item) => item.id === saved.id) || saved;
+}
+
+export async function deleteComic(comicId) {
+  const { shelf } = await onedrive.deleteComic(comicId);
+  setShelf(shelf);
+}
+
+const memoryCovers = new Map();
+
+async function openCoverCache() {
+  try {
+    return await caches.open(COVER_CACHE);
+  } catch {
+    return null;
+  }
+}
+
+function coverRequest(cover) {
+  const rootId = onedrive.getOneDrive().root?.id || "none";
+  return new Request(`${window.location.origin}/__covers__/${encodeURIComponent(rootId)}/${encodeURIComponent(cover)}`);
+}
+
+export function shelfImageBlob(cover) {
+  if (!cover) return Promise.resolve(null);
+  const request = coverRequest(cover);
+  if (memoryCovers.has(request.url)) return memoryCovers.get(request.url);
+
+  const promise = (async () => {
+    const cache = await openCoverCache();
+    const hit = await cache?.match(request);
+    if (hit) return hit.blob();
+    const blob = await onedrive.fetchShelfCover(cover);
+    cache?.put(request, new Response(blob, { headers: { "Content-Type": "image/jpeg" } })).catch(() => null);
+    return blob;
+  })().catch(() => {
+    memoryCovers.delete(request.url);
+    return null;
+  });
+
+  memoryCovers.set(request.url, promise);
+  return promise;
+}
+
+export function comicCoverName(comic) {
+  return comic?.cover || comic?.items[0]?.cover || null;
+}
+
+export function useShelfImage(cover) {
+  const [loaded, setLoaded] = useState({ cover: null, blob: null });
+
+  useEffect(() => {
+    if (!cover) return undefined;
+    let cancelled = false;
+    shelfImageBlob(cover).then((blob) => {
+      if (!cancelled) setLoaded({ cover, blob });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [cover]);
+
+  return cover && loaded.cover === cover ? loaded.blob : null;
+}
+
+export function useShelfImageUrls(covers) {
+  const [urls, setUrls] = useState({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const created = [];
+
+    Promise.all(
+      Object.entries(covers)
+        .filter(([, cover]) => cover)
+        .map(async ([id, cover]) => [id, await shelfImageBlob(cover)]),
+    ).then((entries) => {
+      if (cancelled) return;
+      const next = {};
+      for (const [id, blob] of entries) {
+        if (!blob) continue;
+        next[id] = URL.createObjectURL(blob);
+        created.push(next[id]);
+      }
+      setUrls(next);
+    });
+
+    return () => {
+      cancelled = true;
+      created.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [covers]);
+
+  return urls;
+}
