@@ -36,14 +36,10 @@ export function useOneDrive() {
 }
 
 export const isConnected = () => Boolean(state.refreshToken);
-export const clientId = () => state.clientId || "";
-export const redirectUri = () => `${window.location.origin}/`;
+const CLIENT_ID = "35247ccf-1d69-4209-8146-467d9a6717fb";
 
-export function setClientId(value) {
-  const id = String(value || "").trim();
-  if (id === state.clientId) return;
-  setState({ clientId: id, accessToken: null, refreshToken: null, expiresAt: 0 });
-}
+export const clientId = () => CLIENT_ID;
+export const redirectUri = () => `${window.location.origin}/`;
 
 const base64Url = (bytes) =>
   btoa(String.fromCharCode(...new Uint8Array(bytes)))
@@ -76,7 +72,6 @@ function writeSession(key, value) {
 
 export async function startLogin({ silent = false } = {}) {
   const id = clientId();
-  if (!id) throw new Error("Informe o ID do aplicativo registrado no Azure.");
 
   const verifier = randomString(48);
   const nonce = randomString(16);
@@ -99,7 +94,7 @@ export async function startLogin({ silent = false } = {}) {
 }
 
 export function resumeSession() {
-  if (isConnected() || !state.account || !clientId() || readSession(SILENT_KEY)) return false;
+  if (isConnected() || !state.account || readSession(SILENT_KEY)) return false;
   writeSession(SILENT_KEY, true);
   startLogin({ silent: true });
   return true;

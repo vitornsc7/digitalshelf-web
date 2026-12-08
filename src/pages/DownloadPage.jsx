@@ -50,9 +50,14 @@ export default function DownloadPage() {
         <p className="mb-8 text-sm text-olive-400">O app ainda não está disponível para download.</p>
       )}
 
-      <a href="/" className="mt-12 text-xs text-olive-500 underline decoration-olive-700 underline-offset-2 hover:text-white">
-        Abrir a estante no navegador
-      </a>
+      <div className="mt-12 flex gap-4 text-xs text-olive-500">
+        <a href="/" className="underline decoration-olive-700 underline-offset-2 hover:text-white">
+          Abrir a estante no navegador
+        </a>
+        <a href="/privacidade" className="underline decoration-olive-700 underline-offset-2 hover:text-white">
+          Política de privacidade
+        </a>
+      </div>
     </main>
   );
 }

@@ -4,7 +4,6 @@ import {
   PiCaretRight,
   PiCheckBold,
   PiCloud,
-  PiCopy,
   PiDownloadSimple,
   PiFolder,
   PiFolderOpen,
@@ -21,8 +20,6 @@ import {
   isConnected,
   listFolders,
   logout,
-  redirectUri,
-  setClientId,
   startLogin,
   useOneDrive,
 } from "../lib/onedrive";
@@ -31,54 +28,17 @@ import { clearShelf, refreshShelf } from "../lib/store";
 import { THEME_OPTIONS } from "../lib/theme";
 import { apkDetails, APK_URL, useApkInfo } from "../lib/apk";
 
-const INPUT =
-  "w-full min-w-0 rounded border border-olive-800 bg-olive-900/70 px-3 py-2 font-mono text-sm text-olive-200 outline-none transition-colors placeholder:text-olive-600 focus:border-olive-400";
 const BOX = "rounded-lg border border-olive-800 bg-olive-900/40 p-4";
 const LINK = "text-olive-300 underline decoration-olive-600 underline-offset-2 hover:text-white";
 
-function CopyField({ value }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      <div className="min-w-0 flex-1 select-all break-all rounded border border-olive-800 bg-olive-900/70 px-3 py-2 font-mono text-sm text-olive-300">
-        {value}
-      </div>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label="Copiar"
-        className="rounded p-2 text-olive-500 transition-colors hover:bg-olive-900/70 hover:text-white"
-      >
-        {copied ? <PiCheckBold className="text-lg text-olive-300" /> : <PiCopy className="text-lg" />}
-      </button>
-    </div>
-  );
-}
-
-function AzureSection({ onError }) {
-  const { clientId, account } = useOneDrive();
+function AccountSection({ onError }) {
+  const { account } = useOneDrive();
   const connected = isConnected();
-  const [value, setValue] = useState(clientId || "");
   const [busy, setBusy] = useState(false);
-
-  const dirty = value.trim() !== (clientId || "");
-  const valid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.trim());
 
   async function connect() {
     setBusy(true);
     try {
-      if (dirty) setClientId(value);
       await startLogin();
     } catch (error) {
       onError(error.message);
@@ -90,50 +50,8 @@ function AzureSection({ onError }) {
     <div className="border-b border-olive-800 pb-8">
       <SectionTitle icon={PiKey}>Conta Microsoft</SectionTitle>
 
-      {!account && (
-        <>
-          <div className={`${BOX} mb-5 text-sm text-olive-500`}>
-            <p className="mb-2 text-olive-300">Como configurar o app no Azure</p>
-            <ol className="list-decimal space-y-1.5 pl-5">
-              <li>
-                Em{" "}
-                <a className={LINK} href="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade" target="_blank" rel="noreferrer">
-                  Registros de aplicativo
-                </a>
-                , crie um registro (ou use o mesmo do app Android) que aceite contas pessoais da Microsoft.
-              </li>
-              <li>
-                Em Autenticação, adicione a plataforma <span className="text-olive-300">Aplicativo de página única (SPA)</span> com
-                este endereço de redirecionamento:
-              </li>
-            </ol>
-            <div className="mt-3 mb-3">
-              <CopyField value={redirectUri()} />
-            </div>
-            <ol start={3} className="list-decimal space-y-1.5 pl-5">
-              <li>Copie o “ID do aplicativo (cliente)” da visão geral e cole abaixo.</li>
-            </ol>
-          </div>
-
-          <label className="mb-1 block text-xs text-olive-500">ID do aplicativo (cliente)</label>
-          <div className="mb-5 flex flex-wrap items-center gap-3">
-            <input
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              placeholder="00000000-0000-0000-0000-000000000000"
-              spellCheck={false}
-              className={`${INPUT} flex-1 basis-72`}
-            />
-            <Button onClick={connect} disabled={!valid} loading={busy}>
-              {!busy && <PiSignIn className="text-lg" />}
-              Conectar
-            </Button>
-          </div>
-        </>
-      )}
-
-      {account && (
-        <div className="flex items-center gap-3">
+      {account ? (
+        <div className="flex flex-wrap items-center gap-3">
           <span className={`h-2 w-2 shrink-0 rounded-full ${connected ? "bg-olive-400" : "bg-red-400"}`} />
           <div className="min-w-0 flex-1 text-sm">
             <span className="text-olive-200">{account.name || account.email}</span>
@@ -156,6 +74,20 @@ function AzureSection({ onError }) {
             <PiSignOut className="text-lg" /> Sair
           </Button>
         </div>
+      ) : (
+        <>
+          <p className="mb-4 text-sm text-olive-500">
+            Entre com a sua conta Microsoft para ler e salvar a estante no seu OneDrive. Nada passa por
+            servidores do DigitalShelf.{" "}
+            <a href="/privacidade" className={LINK}>
+              Política de privacidade
+            </a>
+          </p>
+          <Button onClick={connect} loading={busy}>
+            {!busy && <PiSignIn className="text-lg" />}
+            Entrar com a conta Microsoft
+          </Button>
+        </>
       )}
     </div>
   );
@@ -344,12 +276,17 @@ export default function SettingsPage({ onError }) {
         description="Conta Microsoft, pasta das obras no OneDrive, app Android e aparência. Tudo fica salvo neste navegador."
       />
       <section className="flex flex-col gap-8">
-        <AzureSection onError={onError} />
+        <AccountSection onError={onError} />
         <FolderSection />
         <AndroidSection />
         <AppearanceSection />
       </section>
-      <p className="mt-4 text-center text-xs text-olive-600">DigitalShelf Web {__APP_VERSION__}</p>
+      <p className="mt-4 text-center text-xs text-olive-600">
+        DigitalShelf Web {__APP_VERSION__} ·{" "}
+        <a href="/privacidade" className="underline decoration-olive-700 underline-offset-2 hover:text-white">
+          Política de privacidade
+        </a>
+      </p>
     </>
   );
 }
