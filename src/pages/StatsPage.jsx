@@ -1,7 +1,7 @@
-import { PiChartBar, PiChartBarDuotone } from "react-icons/pi";
+import { PiChartBarDuotone } from "react-icons/pi";
 import { PageHeader } from "../components/layout";
 import PageLoader from "../components/PageLoader";
-import StatsView from "../components/StatsView";
+import StatsBoard from "../components/StatsBoard";
 import { Button, EmptyState } from "../components/ui";
 import { useShelf } from "../lib/store";
 
@@ -10,13 +10,9 @@ export default function StatsPage({ onSetup }) {
 
   return (
     <>
-      <PageHeader
-        icon={PiChartBar}
-        title="Estatísticas"
-        description="Obras e volumes lidos, páginas, notas e a estante."
-      />
+      <PageHeader title="Estatísticas" />
       {shelf ? (
-        <StatsView comics={shelf.comics} />
+        <StatsBoard comics={shelf.comics} />
       ) : loading ? (
         <PageLoader />
       ) : (

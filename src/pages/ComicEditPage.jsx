@@ -74,18 +74,22 @@ export default function ComicEditPage({ comic, onClose }) {
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={onClose}
-        disabled={saving}
-        className="mb-6 flex items-center gap-2 text-sm text-olive-400 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-40"
-      >
-        <PiArrowLeft /> Voltar à estante
-      </button>
-      <h1 className="mb-8 text-xl font-semibold text-white">{comic.isNew ? "Nova obra" : "Editar obra"}</h1>
+      <header className="mb-8 flex h-11 items-center gap-1 desktop:mb-10 desktop:h-10 desktop:gap-2">
+        <button
+          type="button"
+          aria-label="Voltar à estante"
+          onClick={onClose}
+          disabled={saving}
+          className="-ml-2.5 flex size-11 items-center justify-center rounded-full text-[22px] text-olive-300 outline-none transition-colors active:bg-base-750 disabled:pointer-events-none disabled:opacity-40 desktop:-ml-2 desktop:size-10 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300"
+        >
+          <PiArrowLeft />
+        </button>
+        <h1 className="text-2xl font-light tracking-tight text-white">{comic.isNew ? "Nova obra" : "Editar obra"}</h1>
+      </header>
 
       <ComicEditor
         key={comic.id}
+        desktop
         comic={comic}
         libraries={libraries}
         libraryId={libraryId}

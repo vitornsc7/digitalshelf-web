@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { PiArrowClockwise, PiBooksFill, PiChartBarFill, PiGearSixFill, PiWarningCircle, PiX } from "react-icons/pi";
+import { PiArrowClockwise, PiBooks, PiChartBar, PiGearSix, PiWarningCircle, PiX } from "react-icons/pi";
 import FastScroller from "./components/FastScroller";
 import Logo from "./components/Logo";
 import PageLoader from "./components/PageLoader";
@@ -11,9 +11,9 @@ import ShelfPage from "./pages/ShelfPage";
 import StatsPage from "./pages/StatsPage";
 
 const TABS = [
-  ["estante", "Estante", PiBooksFill],
-  ["estatisticas", "Estatísticas", PiChartBarFill],
-  ["ajustes", "Ajustes", PiGearSixFill],
+  ["estante", "Estante", PiBooks],
+  ["estatisticas", "Estatísticas", PiChartBar],
+  ["ajustes", "Ajustes", PiGearSix],
 ];
 
 const pathFor = (id) => (id === "estante" ? "/" : `/${id}`);
@@ -49,10 +49,10 @@ function useTab() {
 
 function Navbar({ tab, onTab, loading, onRefresh }) {
   return (
-    <nav className="sticky top-0 z-30 border-b border-olive-800 bg-base-950/80 pt-safe backdrop-blur">
+    <nav className="sticky top-0 z-30 border-b border-olive-900 bg-base-950/80 pt-safe backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <button type="button" onClick={() => onTab("estante")} className="shrink-0 outline-none">
-          <Logo />
+          <Logo minimal />
         </button>
         <div className="flex items-center gap-6">
           {TABS.map(([id, label]) => (
@@ -60,7 +60,7 @@ function Navbar({ tab, onTab, loading, onRefresh }) {
               key={id}
               type="button"
               onClick={() => onTab(id)}
-              className={`hidden border-b-2 border-transparent text-sm font-semibold uppercase tracking-wider outline-none transition-colors hover:text-white focus-visible:border-olive-400 md:block ${tab === id ? "text-white" : "text-olive-400"}`}
+              className={`hidden rounded-sm text-sm outline-none transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 md:block ${tab === id ? "text-white" : "text-olive-500"}`}
             >
               {label}
             </button>
@@ -69,10 +69,9 @@ function Navbar({ tab, onTab, loading, onRefresh }) {
             <button
               type="button"
               aria-label="Atualizar a estante"
-              title="Atualizar a estante"
               onClick={onRefresh}
               disabled={loading}
-              className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-full text-xl leading-none text-olive-400 transition-colors active:bg-base-750 disabled:pointer-events-none md:mr-0 md:size-7 md:rounded md:text-lg md:text-olive-500 md:hover:bg-olive-900/70 md:hover:text-white"
+              className="-mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-full text-xl leading-none text-olive-400 outline-none transition-colors active:bg-base-750 disabled:pointer-events-none md:-mr-2 md:size-9 md:text-lg md:text-olive-500 md:hover:bg-olive-900/60 md:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300"
             >
               {loading ? <Spinner /> : <PiArrowClockwise />}
             </button>
@@ -85,7 +84,7 @@ function Navbar({ tab, onTab, loading, onRefresh }) {
 
 function TabBar({ tab, onTab }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-base-700 bg-base-900 pb-safe md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-olive-900 bg-base-950/90 pb-safe backdrop-blur md:hidden">
       <div className="mx-auto flex max-w-2xl">
         {TABS.map(([id, label, Icon]) => (
           <button
@@ -93,7 +92,7 @@ function TabBar({ tab, onTab }) {
             type="button"
             onClick={() => onTab(id)}
             aria-current={tab === id ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${tab === id ? "text-olive-300" : "text-base-400"}`}
+            className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] transition-colors ${tab === id ? "text-olive-100" : "text-olive-600"}`}
           >
             <Icon className="h-6 w-6" />
             {label}

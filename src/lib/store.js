@@ -79,6 +79,20 @@ export async function saveComic(comic, pendingCover, itemCovers = {}) {
   return shelf.comics.find((item) => item.id === saved.id) || saved;
 }
 
+export async function quickUpdateComic(comic, changes) {
+  const next = { ...comic, ...changes };
+  if (store.shelf) {
+    setShelf({ ...store.shelf, comics: store.shelf.comics.map((item) => (item.id === comic.id ? next : item)) });
+  }
+  try {
+    const { shelf } = await drive.saveComic(next);
+    setShelf(shelf);
+  } catch (error) {
+    refreshShelf();
+    throw error;
+  }
+}
+
 export async function deleteComic(comicId) {
   const { shelf } = await drive.deleteComic(comicId);
   setShelf(shelf);

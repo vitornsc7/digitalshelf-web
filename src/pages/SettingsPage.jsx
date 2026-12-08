@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
 import {
-  PiAndroidLogo,
   PiCaretRight,
   PiCheckBold,
-  PiCloud,
   PiDownloadSimple,
   PiFolder,
   PiFolderOpen,
-  PiGearSix,
-  PiKey,
-  PiPalette,
   PiSignIn,
   PiSignOut,
 } from "react-icons/pi";
@@ -28,7 +23,7 @@ import { clearShelf, refreshShelf } from "../lib/store";
 import { THEME_OPTIONS } from "../lib/theme";
 import { apkDetails, APK_URL, useApkInfo } from "../lib/apk";
 
-const BOX = "rounded-lg border border-olive-800 bg-olive-900/40 p-4";
+const BOX = "rounded-lg bg-olive-900/40 p-4";
 const LINK = "text-olive-300 underline decoration-olive-600 underline-offset-2 hover:text-white";
 
 function AccountSection({ onError }) {
@@ -47,8 +42,8 @@ function AccountSection({ onError }) {
   }
 
   return (
-    <div className="border-b border-olive-800 pb-8">
-      <SectionTitle icon={PiKey}>Conta Microsoft</SectionTitle>
+    <div>
+      <SectionTitle>Conta Microsoft</SectionTitle>
 
       {account ? (
         <div className="flex flex-wrap items-center gap-3">
@@ -76,7 +71,7 @@ function AccountSection({ onError }) {
         </div>
       ) : (
         <>
-          <p className="mb-4 text-sm text-olive-500">
+          <p className="mb-4 max-w-2xl text-sm text-olive-600">
             Entre com a sua conta Microsoft para ler e salvar a estante no seu OneDrive. Nada passa por
             servidores do DigitalShelf.{" "}
             <a href="/privacidade" className={LINK}>
@@ -133,7 +128,7 @@ function FolderPicker({ onPick, onCancel }) {
         ))}
       </div>
 
-      <div className="mb-4 max-h-72 overflow-y-auto rounded border border-olive-800">
+      <div className="mb-4 max-h-72 overflow-y-auto">
         {error ? (
           <p className="p-4 text-sm text-red-400">{error}</p>
         ) : !folders ? (
@@ -148,7 +143,7 @@ function FolderPicker({ onPick, onCancel }) {
               key={folder.id}
               type="button"
               onClick={() => open([...trail, folder])}
-              className="flex w-full items-center gap-3 border-b border-olive-800/60 px-3 py-2 text-left text-sm text-olive-300 transition-colors last:border-b-0 hover:bg-olive-900/70 hover:text-white"
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-olive-300 transition-colors hover:bg-olive-900/60 hover:text-white active:bg-olive-900/60"
             >
               <PiFolder className="shrink-0 text-lg text-olive-500" />
               <span className="min-w-0 flex-1 truncate">{folder.name}</span>
@@ -187,9 +182,9 @@ function FolderSection() {
   }
 
   return (
-    <div className="border-b border-olive-800 pb-8">
-      <SectionTitle icon={PiCloud}>Pasta das obras</SectionTitle>
-      <p className="mb-4 text-sm text-olive-500">
+    <div>
+      <SectionTitle>Pasta das obras</SectionTitle>
+      <p className="mb-4 max-w-2xl text-sm text-olive-600">
         A mesma pasta usada no app Android. A estante fica dentro dela, em .digitalshelf/estante.json, e é
         criada se ainda não existir.
       </p>
@@ -201,7 +196,7 @@ function FolderSection() {
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           {root && (
-            <div className="flex min-w-0 flex-1 basis-64 items-center gap-2 rounded border border-olive-800 bg-olive-900/70 px-3 py-2 text-sm text-olive-300">
+            <div className="flex min-w-0 flex-1 basis-64 items-center gap-2 border-b border-olive-900 py-2 text-sm text-olive-200">
               <PiFolderOpen className="shrink-0 text-lg text-olive-500" />
               <span className="truncate">{root.path || root.name}</span>
             </div>
@@ -219,9 +214,9 @@ function AndroidSection() {
   const apk = useApkInfo();
 
   return (
-    <div className="border-b border-olive-800 pb-8">
-      <SectionTitle icon={PiAndroidLogo}>App Android</SectionTitle>
-      <p className="mb-4 text-sm text-olive-500">
+    <div>
+      <SectionTitle>App Android</SectionTitle>
+      <p className="mb-4 max-w-2xl text-sm text-olive-600">
         Leitor completo para celular e tablet, com a mesma estante. No Android, abra{" "}
         <a href="/download" className={LINK}>
           {window.location.host}/download
@@ -236,11 +231,11 @@ function AndroidSection() {
           <a
             href={APK_URL}
             download="DigitalShelf.apk"
-            className="inline-flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-sm font-medium text-snow transition-colors hover:bg-primary-hover"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-olive-100 px-5 text-sm text-base-950 outline-none transition-colors hover:bg-white desktop:h-8 desktop:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300"
           >
-            <PiDownloadSimple className="text-lg" /> Baixar o app
+            <PiDownloadSimple className="text-base" /> Baixar o app
           </a>
-          <span className="text-xs text-olive-500">{apkDetails(apk)}</span>
+          <span className="text-sm text-olive-600">{apkDetails(apk)}</span>
         </div>
       ) : (
         <p className="text-sm text-olive-500">O APK ainda não foi publicado nesta página.</p>
@@ -253,9 +248,9 @@ function AppearanceSection() {
   const settings = useSettings();
 
   return (
-    <div className="pb-8">
-      <SectionTitle icon={PiPalette}>Aparência</SectionTitle>
-      <p className="mb-4 text-sm text-olive-500">Automático acompanha o tema do sistema.</p>
+    <div>
+      <SectionTitle>Aparência</SectionTitle>
+      <p className="mb-4 text-sm text-olive-600">Automático acompanha o tema do sistema.</p>
       <div className="max-w-md">
         <Segmented
           value={settings.appearance.theme}
@@ -270,18 +265,14 @@ function AppearanceSection() {
 export default function SettingsPage({ onError }) {
   return (
     <>
-      <PageHeader
-        icon={PiGearSix}
-        title="Ajustes"
-        description="Conta Microsoft, pasta das obras no OneDrive, app Android e aparência. Tudo fica salvo neste navegador."
-      />
-      <section className="flex flex-col gap-8">
+      <PageHeader title="Ajustes" />
+      <section className="flex flex-col gap-12 desktop:gap-14">
         <AccountSection onError={onError} />
         <FolderSection />
         <AndroidSection />
         <AppearanceSection />
       </section>
-      <p className="mt-4 text-center text-xs text-olive-600">
+      <p className="mt-16 text-center text-xs text-olive-700">
         DigitalShelf Web {__APP_VERSION__} ·{" "}
         <a href="/privacidade" className="underline decoration-olive-700 underline-offset-2 hover:text-white">
           Política de privacidade

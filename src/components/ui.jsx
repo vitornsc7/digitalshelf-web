@@ -24,7 +24,7 @@ export function Toggle({ checked, onChange, disabled }) {
 export function Segmented({ value, options, onChange, compact = false, columns }) {
   return (
     <div
-      className={`${columns ? "grid" : "flex"} w-full gap-1 rounded-lg bg-base-800 p-1 desktop:gap-2 desktop:bg-transparent desktop:p-0`}
+      className={`${columns ? "grid" : "flex"} w-full gap-1 rounded-lg bg-base-800 p-1 desktop:w-auto desktop:gap-1 desktop:bg-transparent desktop:p-0`}
       style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((option) => (
@@ -32,9 +32,9 @@ export function Segmented({ value, options, onChange, compact = false, columns }
           key={String(option.value)}
           type="button"
           onClick={() => onChange(option.value)}
-          className={`${compact ? "flex-auto px-1.5 text-[11px] whitespace-nowrap" : "flex-1 px-2 text-xs"} rounded-md py-2 font-semibold transition-colors desktop:rounded desktop:border desktop:px-3 desktop:text-sm desktop:font-normal ${value === option.value
-            ? "bg-primary text-on-primary desktop:border-primary/60 desktop:bg-primary/20 desktop:font-medium desktop:text-white shadow-none"
-            : "text-olive-200 active:bg-base-650 desktop:border-olive-800 desktop:text-olive-400 desktop:hover:border-olive-600 desktop:hover:text-olive-200"
+          className={`${compact ? "flex-auto px-1.5 text-[11px] whitespace-nowrap" : "flex-1 px-2 text-xs"} rounded-md py-2 font-semibold transition-colors desktop:flex-none desktop:h-8 desktop:rounded-full desktop:px-4 desktop:py-0 desktop:text-sm desktop:font-normal desktop:outline-none desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300 ${value === option.value
+            ? "bg-primary text-on-primary desktop:bg-olive-100 desktop:text-base-950 shadow-none"
+            : "text-olive-200 active:bg-base-650 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100"
             }`}
         >
           {option.label}
@@ -99,11 +99,11 @@ export function Spinner({ className = "" }) {
 export function Button({ variant = "primary", className = "", loading = false, disabled, children, ...props }) {
   const styles = {
     primary:
-      "bg-primary text-on-primary active:bg-primary-hover desktop:text-snow desktop:hover:bg-primary-hover",
+      "bg-primary text-on-primary active:bg-primary-hover desktop:bg-olive-100 desktop:text-base-950 desktop:hover:bg-white",
     secondary:
-      "bg-secondary text-olive-100 ring-1 ring-inset ring-secondary-line active:bg-secondary-hover desktop:ring-0 desktop:border desktop:border-quiet-line desktop:bg-quiet desktop:text-olive-400 desktop:hover:bg-quiet-hover desktop:hover:text-olive-200",
+      "bg-secondary text-olive-100 ring-1 ring-inset ring-secondary-line active:bg-secondary-hover desktop:bg-transparent desktop:ring-0 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100",
     danger:
-      "bg-red-900/40 text-red-300 active:bg-red-900/60 desktop:border desktop:border-red-500/30 desktop:bg-red-500/10 desktop:text-red-400 desktop:hover:bg-red-500/20",
+      "bg-red-900/40 text-red-300 active:bg-red-900/60 desktop:bg-olive-900/60 desktop:text-olive-100 desktop:hover:bg-olive-800 desktop:hover:text-white",
     ghost:
       "text-olive-200 active:bg-base-750 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-white",
   };
@@ -113,7 +113,7 @@ export function Button({ variant = "primary", className = "", loading = false, d
       type="button"
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors desktop:rounded desktop:px-3 desktop:py-2 desktop:font-medium ${loading ? "cursor-progress!" : "disabled:opacity-40"
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors desktop:h-8 desktop:rounded-full desktop:px-4 desktop:py-0 desktop:font-normal desktop:outline-none desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300 ${loading ? "cursor-progress!" : "disabled:opacity-40"
         } ${styles[variant]} ${className}`}
       {...props}
     >

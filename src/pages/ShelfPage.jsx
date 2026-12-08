@@ -1,40 +1,45 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PiBooks, PiBooksDuotone, PiMagnifyingGlass, PiPlusBold } from "react-icons/pi";
+import {
+  PiBooksDuotone,
+  PiListBullets,
+  PiMagnifyingGlass,
+  PiPlus,
+  PiPlusBold,
+  PiSquaresFour,
+  PiX,
+} from "react-icons/pi";
+import ComicRows from "../components/ComicRows";
+import ComicTable from "../components/ComicTable";
 import CoverTile from "../components/CoverTile";
 import { DESKTOP_COVER_GRID } from "../components/grid";
-import { PageHeader } from "../components/layout";
 import PageLoader from "../components/PageLoader";
-import ComicBadges from "../components/shelf/ComicBadges";
-import ShelfToolbar from "../components/shelf/ShelfToolbar";
+import CoverMeta from "../components/shelf/CoverMeta";
+import FilterChips from "../components/shelf/FilterChips";
 import { Button, EmptyState } from "../components/ui";
 import { initialOf } from "../lib/letters";
-import {
-  comicSubtitle,
-  isComicRead,
-  matchesFilter,
-  matchesQuery,
-  newComic,
-  SHELF_FILTERS,
-  sortComics,
-} from "../lib/shelf";
-import { comicCoverName, useShelf, useShelfImage } from "../lib/store";
+import { matchesFilter, matchesQuery, newComic, sortComics } from "../lib/shelf";
+import { comicCoverName, quickUpdateComic, useShelf, useShelfImage } from "../lib/store";
+import { readJson, writeJson } from "../lib/storage";
+import { useWide } from "../hooks/useWide";
 import ComicEditPage from "./ComicEditPage";
 
 const REPEAT_INTERVAL_MS = 150;
 
+const VIEW_KEY = "digitalshelf-web:shelf-view";
+
+const ENTER_STEP_MS = 22;
+const ENTER_MAX_STEPS = 24;
+const ENTER = "animate-[tile-in_450ms_cubic-bezier(0.2,0,0,1)_backwards] motion-reduce:animate-none";
+
+const enterDelay = (index) => ({ animationDelay: `${Math.min(index, ENTER_MAX_STEPS) * ENTER_STEP_MS}ms` });
+
+const HEADER_BUTTON =
+  "flex size-11 items-center justify-center rounded-full text-[22px] text-olive-300 outline-none transition-colors active:bg-base-750 desktop:size-10 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300";
+
 function ComicTile({ comic, onOpen }) {
   const cover = useShelfImage(comicCoverName(comic));
 
-  return (
-    <CoverTile
-      title={comic.title}
-      subtitle={comicSubtitle(comic)}
-      cover={cover}
-      finished={isComicRead(comic)}
-      badge={<ComicBadges comic={comic} />}
-      onOpen={onOpen}
-    />
-  );
+  return <CoverTile title={comic.title} cover={cover} meta={<CoverMeta comic={comic} />} onOpen={onOpen} />;
 }
 
 export default function ShelfPage({ ready, onSetup }) {
@@ -42,21 +47,13 @@ export default function ShelfPage({ ready, onSetup }) {
   const [editing, setEditing] = useState(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [searching, setSearching] = useState(false);
+  const wide = useWide();
+  const [view, setView] = useState(() => (readJson(VIEW_KEY) === "list" ? "list" : "grid"));
 
   const entries = useMemo(
     () => (shelf?.comics || []).filter((comic) => matchesQuery(comic, query)).map((comic) => ({ comic })),
     [shelf, query],
-  );
-
-  const counts = useMemo(
-    () =>
-      Object.fromEntries(
-        SHELF_FILTERS.map((option) => [
-          option.value,
-          entries.filter(({ comic }) => matchesFilter(comic, option.value)).length,
-        ]),
-      ),
-    [entries],
   );
 
   const comics = useMemo(
@@ -132,30 +129,82 @@ export default function ShelfPage({ ready, onSetup }) {
   }
 
   const createComic = () => setEditing(newComic());
+  const total = shelf.comics.length;
+
+  const closeSearch = () => {
+    setQuery("");
+    setSearching(false);
+  };
+
+  const changeView = (next) => {
+    setView(next);
+    writeJson(VIEW_KEY, next);
+  };
+
+  const patchComic = ({ comic }, changes) =>
+    quickUpdateComic(comic, changes).catch((saveError) => window.alert(`Não foi possível salvar. ${saveError.message}`));
+
+  const trackTile = (id, element) => {
+    if (element) tiles.current.set(id, element);
+    else tiles.current.delete(id);
+  };
 
   return (
     <div>
-      <PageHeader
-        icon={PiBooks}
-        title="Estante"
-        description="Obras com nota, considerações, volumes lidos e o que você tem na estante."
-      >
-        <Button className="px-4! font-semibold!" onClick={createComic} disabled={!ready}>
-          <PiPlusBold /> Nova obra
-        </Button>
-      </PageHeader>
+      <header className="mb-5 flex h-11 items-center justify-between gap-2 desktop:mb-6 desktop:h-10 desktop:gap-4">
+        {searching ? (
+          <div className="flex h-11 min-w-0 flex-1 items-center gap-3 border-b border-olive-800 focus-within:border-olive-400 desktop:h-10 desktop:focus-within:border-olive-500">
+            <input
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => event.key === "Escape" && closeSearch()}
+              onBlur={() => !query && setSearching(false)}
+              placeholder="Título, autor, editora ou categoria"
+              className="min-w-0 flex-1 bg-transparent text-base font-light text-white outline-none placeholder:text-olive-600 animate-fade-in desktop:text-lg"
+            />
+            <PiMagnifyingGlass className="shrink-0 text-xl text-olive-500 animate-fade-in desktop:text-[22px]" />
+          </div>
+        ) : (
+          <h1 className="min-w-0 truncate text-2xl font-light tracking-tight text-white">
+            Estante
+            {total > 0 && <span className="ml-2.5 text-olive-600 desktop:ml-3">{total}</span>}
+          </h1>
+        )}
 
-      <div className="relative mb-8">
-        <PiMagnifyingGlass className="absolute top-1/2 left-3.5 -translate-y-1/2 text-base text-olive-500" />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar por título, autor, editora ou categoria"
-          className="w-full rounded-lg border-2 border-olive-800 bg-olive-900/70 py-2 pr-4 pl-10 text-sm text-olive-300 outline-none transition-colors placeholder:text-olive-500 focus:border-olive-400"
-        />
-      </div>
+        <div className="-mr-2.5 flex shrink-0 items-center desktop:-mr-2">
+          {searching ? (
+            <button
+              type="button"
+              aria-label="Fechar busca"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={closeSearch}
+              className={`${HEADER_BUTTON} animate-fade-in`}
+            >
+              <PiX />
+            </button>
+          ) : (
+            <button type="button" aria-label="Buscar" onClick={() => setSearching(true)} className={HEADER_BUTTON}>
+              <PiMagnifyingGlass />
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={view === "list" ? "Ver capas" : "Ver lista"}
+            onClick={() => changeView(view === "list" ? "grid" : "list")}
+            className={HEADER_BUTTON}
+          >
+            {view === "list" ? <PiSquaresFour /> : <PiListBullets />}
+          </button>
+          {ready && (
+            <button type="button" aria-label="Nova obra" onClick={createComic} className={HEADER_BUTTON}>
+              <PiPlus />
+            </button>
+          )}
+        </div>
+      </header>
 
-      {entries.length > 0 && <ShelfToolbar filter={filter} onFilter={setFilter} counts={counts} />}
+      {total > 0 && <FilterChips filter={filter} onFilter={setFilter} />}
 
       {comics.length === 0 ? (
         <EmptyState icon={PiBooksDuotone} title={query || filter !== "all" ? "Nada encontrado" : "Estante vazia"}>
@@ -170,19 +219,39 @@ export default function ShelfPage({ ready, onSetup }) {
             </>
           )}
         </EmptyState>
+      ) : view === "list" ? (
+        wide ? (
+          <ComicTable
+            key={filter}
+            entries={comics}
+            onOpen={({ comic }) => setEditing(comic)}
+            onPatch={patchComic}
+            enterDelay={enterDelay}
+            letterOf={({ comic }) => initialOf(comic.authors[0])}
+            itemRef={(entry, element) => trackTile(entry.comic.id, element)}
+          />
+        ) : (
+          <ComicRows
+            key={filter}
+            entries={comics}
+            onOpen={({ comic }) => setEditing(comic)}
+            onPatch={patchComic}
+            editable={ready}
+            letterOf={({ comic }) => initialOf(comic.authors[0])}
+          />
+        )
       ) : (
         <div
+          key={filter}
           className={`${DESKTOP_COVER_GRID} [&>*]:transition-opacity [&>*]:duration-200 [&:has(:focus-visible)>*:not(:has(:focus-visible))]:opacity-35`}
         >
-          {comics.map(({ comic }) => (
+          {comics.map(({ comic }, index) => (
             <div
               key={comic.id}
               data-scroll-letter={initialOf(comic.authors[0])}
-              className="min-w-0 scroll-my-24"
-              ref={(element) => {
-                if (element) tiles.current.set(comic.id, element);
-                else tiles.current.delete(comic.id);
-              }}
+              className={`min-w-0 scroll-my-24 ${ENTER}`}
+              style={enterDelay(index)}
+              ref={(element) => trackTile(comic.id, element)}
             >
               <ComicTile comic={comic} onOpen={() => setEditing(comic)} />
             </div>

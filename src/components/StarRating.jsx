@@ -7,7 +7,14 @@ function nextTapValue(star, value) {
   return star;
 }
 
-export default function StarRating({ value, onChange, size = "text-xl", className = "" }) {
+export default function StarRating({
+  value,
+  onChange,
+  size = "text-xl",
+  className = "",
+  onClass = "text-amber-400",
+  offClass = "text-olive-700",
+}) {
   const [hover, setHover] = useState(null);
   const pointerType = useRef("mouse");
   const shown = hover ?? value ?? 0;
@@ -31,12 +38,12 @@ export default function StarRating({ value, onChange, size = "text-xl", classNam
 
         return (
           <span key={star} className={`relative ${size}`}>
-            <Icon className={filled ? "text-amber-400" : "text-olive-700"} />
+            <Icon className={filled ? onClass : offClass} />
             {interactive && (
               <button
                 type="button"
                 aria-label={`${star} ${star === 1 ? "estrela" : "estrelas"}`}
-                className="absolute inset-0 touch-ui"
+                className="absolute inset-0 touch-ui rounded-sm outline-none desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300"
                 onPointerDown={(event) => {
                   pointerType.current = event.pointerType;
                 }}

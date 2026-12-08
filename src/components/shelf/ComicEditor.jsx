@@ -7,9 +7,10 @@ import {
   PiHeart,
   PiHeartFill,
   PiImageBold,
+  PiMinus,
   PiMinusBold,
+  PiPlus,
   PiPlusBold,
-  PiPlusCircleBold,
   PiSortAscendingLight,
   PiTrashBold,
 } from "react-icons/pi";
@@ -26,7 +27,7 @@ import VolumeRow from "./VolumeRow";
 function Field({ label, children, className = "" }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1 block text-xs font-semibold text-olive-300 desktop:font-normal desktop:text-olive-500">
+      <span className="mb-1 block text-xs font-semibold text-olive-300 desktop:mb-0.5 desktop:text-sm desktop:font-normal desktop:text-olive-600">
         {label}
       </span>
       {children}
@@ -41,18 +42,38 @@ function FlagButton({ active, onClick, onIcon: On, offIcon: Off, children, activ
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm whitespace-nowrap transition-colors disabled:opacity-60 sm:w-auto desktop:h-auto desktop:rounded desktop:py-2 ${active
-        ? `${activeClass} border-current/40 bg-current/10`
-        : "border-base-600 text-olive-300 desktop:border-olive-800 desktop:text-olive-400 desktop:hover:border-olive-600 desktop:hover:text-olive-200"
+      className={`flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm whitespace-nowrap transition-colors disabled:opacity-60 sm:w-auto desktop:h-8 desktop:rounded-full desktop:border-0 desktop:px-4 desktop:outline-none desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300 ${active
+        ? `${activeClass} border-current/40 bg-current/10 desktop:bg-olive-100! desktop:text-base-950!`
+        : "border-base-600 text-olive-300 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100"
         }`}
     >
-      {active ? <On className="text-lg" /> : <Off className="text-lg" />}
+      {active ? <On className="text-lg desktop:text-base" /> : <Off className="text-lg desktop:text-base" />}
       {children}
     </button>
   );
 }
 
 const COVER_KEY = "__cover__";
+
+const DESKTOP_HINTS = {
+  title: "Obrigatório",
+  authors: "Separe com vírgulas",
+  year: "Opcional",
+  publisher: "Opcional",
+  category: "Opcional",
+  notes: "Opcional",
+  pages: "Opcional",
+  volume: "Título",
+};
+
+const MOBILE_HINTS = {
+  title: "Título",
+  authors: "Autores",
+  year: "Opcional",
+  publisher: "Opcional",
+  category: "Opcional",
+  notes: "Considerações",
+};
 
 const newItem = (number) => ({
   id: crypto.randomUUID(),
@@ -73,7 +94,9 @@ export default function ComicEditor({
   onDelete,
   onCancel,
   onSavingChange,
+  desktop = false,
 }) {
+  const hints = desktop ? DESKTOP_HINTS : MOBILE_HINTS;
   const [libraryId, setLibraryId] = useState(initialLibraryId || libraries[0]?.libraryId);
   const [draft, setDraft] = useState(() => ({
     ...initial,
@@ -222,14 +245,14 @@ export default function ComicEditor({
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-10 desktop:max-w-none desktop:space-y-6">
+    <div className="mx-auto max-w-3xl space-y-5 pb-10 desktop:max-w-none desktop:space-y-10">
       <fieldset
         disabled={saving}
         aria-busy={saving || undefined}
-        className="min-w-0 space-y-5 transition-opacity disabled:pointer-events-none disabled:opacity-60 desktop:space-y-6"
+        className="min-w-0 space-y-5 transition-opacity disabled:pointer-events-none disabled:opacity-60 desktop:space-y-10"
       >
-        <div className="flex flex-col gap-5 sm:flex-row sm:gap-4 desktop:gap-8">
-          <div className="mx-auto w-36 shrink-0 sm:mx-0 desktop:w-44">
+        <div className="flex flex-col gap-5 sm:flex-row sm:gap-4 desktop:gap-10">
+          <div className="mx-auto w-36 shrink-0 sm:mx-0 desktop:w-40">
             <button
               type="button"
               aria-label={previewCover ? "Alterar capa" : "Escolher capa"}
@@ -249,26 +272,26 @@ export default function ComicEditor({
               <button
                 type="button"
                 onClick={() => setPendingCover(coverSrc ? { type: "remove" } : null)}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-base-750 py-1.5 text-xs font-semibold text-red-300 transition-colors active:bg-base-600 desktop:mt-3 desktop:rounded desktop:border desktop:border-olive-700 desktop:bg-transparent desktop:py-2 desktop:text-sm desktop:font-normal desktop:text-red-400 desktop:hover:border-red-500/40 desktop:hover:bg-red-500/10"
+                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-base-750 py-1.5 text-xs font-semibold text-red-300 transition-colors active:bg-base-600 desktop:mt-3 desktop:h-8 desktop:rounded-full desktop:bg-transparent desktop:py-0 desktop:text-sm desktop:font-normal desktop:text-olive-500 desktop:outline-none desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100 desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300"
               >
                 <PiTrashBold /> Remover capa
               </button>
             )}
           </div>
 
-          <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_6rem] content-start gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+          <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_6rem] content-start gap-3 sm:grid-cols-[minmax(0,1fr)_8rem] desktop:gap-x-8 desktop:gap-y-6">
             <Field label="Título" className="order-1 col-span-2 sm:order-0">
               <input
                 value={draft.title}
                 onChange={(event) => set({ title: event.target.value })}
-                placeholder="Título"
+                placeholder={hints.title}
                 className={INPUT}
               />
             </Field>
             <Field label="Autores" className="order-2 col-span-2 sm:order-0 sm:col-span-1">
               <input
                 value={draft.authorsText}
-                placeholder="Autores"
+                placeholder={hints.authors}
                 onChange={(event) => set({ authorsText: event.target.value })}
                 className={INPUT}
               />
@@ -277,7 +300,7 @@ export default function ComicEditor({
               <input
                 value={draft.yearText}
                 inputMode="numeric"
-                placeholder="Ano"
+                placeholder={hints.year}
                 onChange={(event) => set({ yearText: event.target.value.replace(/\D/g, "").slice(0, 4) })}
                 className={INPUT}
               />
@@ -285,7 +308,7 @@ export default function ComicEditor({
             <Field label="Editora" className="order-3 col-span-2 sm:order-0 sm:col-span-1">
               <input
                 value={draft.publisher || ""}
-                placeholder="Editora"
+                placeholder={hints.publisher}
                 onChange={(event) => set({ publisher: event.target.value })}
                 className={INPUT}
               />
@@ -293,7 +316,7 @@ export default function ComicEditor({
             <Field label="Categoria" className="order-4 sm:order-0">
               <input
                 value={draft.category || ""}
-                placeholder="Categoria"
+                placeholder={hints.category}
                 onChange={(event) => set({ category: event.target.value })}
                 className={INPUT}
               />
@@ -301,13 +324,19 @@ export default function ComicEditor({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-base-700 p-3 sm:p-4 desktop:rounded-lg desktop:border-olive-800">
+        <div className="space-y-3 rounded-xl border border-base-700 p-3 sm:p-4 desktop:flex desktop:flex-wrap desktop:items-center desktop:gap-x-6 desktop:gap-y-3 desktop:space-y-0 desktop:rounded-none desktop:border-0 desktop:p-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="text-xs font-semibold text-olive-300 desktop:font-normal desktop:text-olive-500">Nota</span>
-            <StarRating value={draft.rating} onChange={(rating) => set({ rating })} size="text-2xl" />
+            <span className="text-xs font-semibold text-olive-300 desktop:hidden">Nota</span>
+            <StarRating
+              value={draft.rating}
+              onChange={(rating) => set({ rating })}
+              size="text-2xl desktop:text-xl"
+              onClass="text-amber-400 desktop:text-olive-200"
+              className="desktop:gap-0.5"
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap desktop:items-center desktop:gap-1">
             <FlagButton
               active={draft.favorite}
               onClick={() => set({ favorite: !draft.favorite })}
@@ -342,10 +371,19 @@ export default function ComicEditor({
               value={hasItems ? itemPages : draft.pages}
               disabled={hasItems}
               onChange={(pages) => set({ pages })}
-              className="w-full sm:w-36"
+              className="w-full sm:w-36 desktop:hidden"
             />
           </div>
         </div>
+
+        <Field label="Páginas" className="hidden desktop:block">
+          <PagesInput
+            value={hasItems ? itemPages : draft.pages}
+            disabled={hasItems}
+            onChange={(pages) => set({ pages })}
+            placeholder={hints.pages}
+          />
+        </Field>
 
         {libraries.length > 1 && (
           <Field label="Biblioteca (pasta onde a estante é salva)">
@@ -368,7 +406,7 @@ export default function ComicEditor({
           <textarea
             value={draft.notes || ""}
             rows={4}
-            placeholder="Considerações"
+            placeholder={hints.notes}
             onChange={(event) => set({ notes: event.target.value })}
             className={`${INPUT} resize-y`}
           />
@@ -376,7 +414,7 @@ export default function ComicEditor({
 
         <section>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <h3 className="flex-1 text-xs font-bold uppercase tracking-wider text-olive-400 desktop:text-sm desktop:tracking-widest desktop:text-olive-300">
+            <h3 className="flex-1 text-xs font-bold uppercase tracking-wider text-olive-400 desktop:text-base desktop:font-normal desktop:normal-case desktop:tracking-normal desktop:text-olive-200">
               Volumes ({items.length})
             </h3>
             {items.length > 1 && (
@@ -393,10 +431,12 @@ export default function ComicEditor({
               aria-label="Adicionar volumes"
               aria-expanded={addingVolumes}
               onClick={() => setAddingVolumes(!addingVolumes)}
-              className={`rounded-full p-1.5 transition-colors active:bg-base-750 desktop:hover:bg-olive-900/60 desktop:hover:text-white ${addingVolumes ? "text-olive-100 desktop:text-white" : "text-olive-300 desktop:text-olive-400"
+              className={`rounded-full p-1.5 transition-colors active:bg-base-750 desktop:p-2 desktop:outline-none desktop:hover:bg-olive-900/60 desktop:hover:text-white desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300 ${addingVolumes ? "text-olive-100 desktop:text-white" : "text-olive-300 desktop:text-olive-400"
                 }`}
             >
-              <PiPlusCircleBold className="text-2xl desktop:text-xl" />
+              {
+                !addingVolumes ? <PiPlus className="text-2xl desktop:text-xl" /> : <PiMinus className="text-2xl desktop:text-xl" />
+              }
             </button>
           </div>
 
@@ -409,7 +449,7 @@ export default function ComicEditor({
               onKeyDown={(event) => {
                 if (event.key === "Escape") setAddingVolumes(false);
               }}
-              className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-base-700 bg-base-850 p-3 animate-fade-in desktop:rounded-lg desktop:border-olive-800 desktop:bg-olive-900/40"
+              className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-base-700 bg-base-850 p-3 animate-fade-in desktop:rounded-lg desktop:border-0 desktop:bg-olive-900/40 desktop:px-4"
             >
               <div className="flex items-center gap-1.5">
                 <Button
@@ -457,7 +497,7 @@ export default function ComicEditor({
             </form>
           )}
 
-          <ol className="space-y-2">
+          <ol className="space-y-2 desktop:space-y-0 desktop:border-t desktop:border-olive-900">
             {items.map((item, index) => (
               <VolumeRow
                 key={item.id}
@@ -468,6 +508,7 @@ export default function ComicEditor({
                 processingCover={processing.has(item.id)}
                 onPickCover={() => pickItemCover(item)}
                 onRemoveCover={itemCoverPreview(item) ? () => removeItemCover(item) : undefined}
+                titlePlaceholder={hints.volume}
                 onChange={(value) => setItem(index, value)}
                 onMove={(delta) => moveItem(index, delta)}
                 onRemove={() => set({ items: items.filter((other) => other !== item) })}
@@ -480,12 +521,12 @@ export default function ComicEditor({
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-base-700 pt-4 desktop:border-olive-800 desktop:pt-6">
+      <div className="flex flex-wrap items-center gap-2 border-t border-base-700 pt-4 desktop:border-olive-900 desktop:pt-6">
         {onDelete &&
           !draft.isNew &&
           (confirmDelete ? (
             <>
-              <span className="text-sm text-red-300">Apagar da estante?</span>
+              <span className="text-sm text-red-300 desktop:text-olive-300">Apagar da estante?</span>
               <Button variant="danger" disabled={saving} onClick={onDelete}>
                 Apagar
               </Button>
@@ -494,7 +535,7 @@ export default function ComicEditor({
               </Button>
             </>
           ) : (
-            <Button variant="ghost" className="text-red-300" disabled={saving} onClick={() => setConfirmDelete(true)}>
+            <Button variant="ghost" className="text-red-300 desktop:text-olive-400" disabled={saving} onClick={() => setConfirmDelete(true)}>
               <PiTrashBold /> Apagar
             </Button>
           ))}
