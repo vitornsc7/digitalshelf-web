@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const TOP_OFFSET = 56;
 const MIN_THUMB = 36;
+const BUBBLE_SIZE = 64;
+const BUBBLE_MARGIN = 8;
 const HIDE_AFTER_MS = 1000;
 const MIN_SCROLL = 24;
 const LETTER_REFERENCE_TOP = TOP_OFFSET + 16;
@@ -12,6 +14,7 @@ function letterAt(ratio) {
   const items = document.querySelectorAll("[data-scroll-letter]");
   if (!items.length) return null;
   const reference = LETTER_REFERENCE_TOP + (window.innerHeight - LETTER_REFERENCE_TOP) * ratio;
+  if (items[0].getBoundingClientRect().top > reference) return null;
   let low = 0;
   let high = items.length - 1;
   while (low < high) {
@@ -144,13 +147,17 @@ export default function FastScroller() {
           height: state.thumb,
           top: `calc(${state.ratio} * (100% - ${state.thumb}px))`,
         }}
-      >
-        {state.dragging && state.letter && (
-          <span className="absolute top-1/2 right-6 flex h-16 w-16 -translate-y-1/2 items-center justify-center rounded-2xl bg-base-900/55 text-3xl font-semibold tracking-tight text-olive-50 shadow-2xl shadow-black/40 ring-1 ring-white/10 backdrop-blur-xl backdrop-saturate-150 animate-fade-in">
-            {state.letter}
-          </span>
-        )}
-      </div>
+      />
+      {state.dragging && state.letter && (
+        <span
+          className="absolute right-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-base-900/55 text-3xl font-semibold tracking-tight text-olive-50 shadow-2xl shadow-black/40 ring-1 ring-white/10 backdrop-blur-xl backdrop-saturate-150 animate-fade-in"
+          style={{
+            top: `clamp(${BUBBLE_MARGIN}px, calc(${state.ratio} * (100% - ${state.thumb}px) + ${state.thumb / 2 - BUBBLE_SIZE / 2}px), calc(100% - ${BUBBLE_SIZE + BUBBLE_MARGIN}px))`,
+          }}
+        >
+          {state.letter}
+        </span>
+      )}
     </div>
   );
 }
