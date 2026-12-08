@@ -8,14 +8,15 @@ const LETTER_REFERENCE_TOP = TOP_OFFSET + 16;
 
 const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
 
-function letterAtTop() {
+function letterAt(ratio) {
   const items = document.querySelectorAll("[data-scroll-letter]");
   if (!items.length) return null;
+  const reference = LETTER_REFERENCE_TOP + (window.innerHeight - LETTER_REFERENCE_TOP) * ratio;
   let low = 0;
   let high = items.length - 1;
   while (low < high) {
     const middle = (low + high) >> 1;
-    if (items[middle].getBoundingClientRect().bottom > LETTER_REFERENCE_TOP) high = middle;
+    if (items[middle].getBoundingClientRect().bottom > reference) high = middle;
     else low = middle + 1;
   }
   return items[low].dataset.scrollLetter || null;
@@ -51,13 +52,15 @@ export default function FastScroller() {
       return;
     }
 
+    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+
     setState({
       visible: true,
       active: dragging.current || hovering.current,
       dragging: dragging.current,
-      ratio: Math.min(1, Math.max(0, window.scrollY / max)),
+      ratio,
       thumb: thumbHeight(),
-      letter: dragging.current ? letterAtTop() : null,
+      letter: dragging.current ? letterAt(ratio) : null,
     });
 
     clearTimeout(hideTimer.current);
