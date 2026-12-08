@@ -1,10 +1,10 @@
 export function PageHeader({ icon: Icon, title, description, children }) {
   return (
-    <header className="mb-10 flex items-end justify-between gap-6 border-b border-olive-800 pb-6">
+    <header className="mb-6 flex flex-col gap-4 border-b border-olive-800 pb-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-6">
       <div className="min-w-0">
         <div className="mb-2 flex items-center gap-3">
           {Icon && <Icon className="text-2xl text-olive-400" />}
-          <h1 className="text-2xl font-bold text-white">{title}</h1>
+          <h1 className="text-xl font-bold text-white sm:text-2xl">{title}</h1>
         </div>
         {description && <p className="text-sm text-olive-500">{description}</p>}
       </div>

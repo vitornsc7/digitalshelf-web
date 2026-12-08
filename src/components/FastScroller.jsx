@@ -129,8 +129,8 @@ export default function FastScroller() {
     <div
       ref={trackRef}
       aria-hidden
-      className="fixed right-0 bottom-0 z-40 w-3 touch-none select-none"
-      style={{ top: TOP_OFFSET }}
+      className="fixed right-0 bottom-[calc(var(--safe-bottom)+4.25rem)] z-40 w-6 touch-none select-none md:bottom-0 md:w-3"
+      style={{ top: `calc(var(--safe-top) + ${TOP_OFFSET}px)` }}
       {...handlers}
     >
       <div

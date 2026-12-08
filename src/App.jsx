@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { PiArrowClockwise, PiWarningCircle, PiX } from "react-icons/pi";
+import { PiArrowClockwise, PiBooksFill, PiChartBarFill, PiGearSixFill, PiWarningCircle, PiX } from "react-icons/pi";
 import FastScroller from "./components/FastScroller";
 import Logo from "./components/Logo";
 import PageLoader from "./components/PageLoader";
@@ -11,9 +11,9 @@ import ShelfPage from "./pages/ShelfPage";
 import StatsPage from "./pages/StatsPage";
 
 const TABS = [
-  ["estante", "ESTANTE"],
-  ["estatisticas", "ESTATÍSTICAS"],
-  ["ajustes", "AJUSTES"],
+  ["estante", "Estante", PiBooksFill],
+  ["estatisticas", "Estatísticas", PiChartBarFill],
+  ["ajustes", "Ajustes", PiGearSixFill],
 ];
 
 const pathFor = (id) => (id === "estante" ? "/" : `/${id}`);
@@ -49,18 +49,18 @@ function useTab() {
 
 function Navbar({ tab, onTab, loading, onRefresh }) {
   return (
-    <nav className="sticky top-0 z-30 border-b border-olive-800 bg-base-950/80 backdrop-blur">
+    <nav className="sticky top-0 z-30 border-b border-olive-800 bg-base-950/80 pt-safe backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <button type="button" onClick={() => onTab("estante")} className="shrink-0 outline-none">
           <Logo />
         </button>
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-6">
           {TABS.map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => onTab(id)}
-              className={`border-b-2 border-transparent text-xs font-semibold tracking-wider outline-none transition-colors hover:text-white focus-visible:border-olive-400 sm:text-sm ${tab === id ? "text-white" : "text-olive-400"}`}
+              className={`hidden border-b-2 border-transparent text-sm font-semibold uppercase tracking-wider outline-none transition-colors hover:text-white focus-visible:border-olive-400 md:block ${tab === id ? "text-white" : "text-olive-400"}`}
             >
               {label}
             </button>
@@ -72,12 +72,33 @@ function Navbar({ tab, onTab, loading, onRefresh }) {
               title="Atualizar a estante"
               onClick={onRefresh}
               disabled={loading}
-              className="hidden size-7 shrink-0 items-center justify-center rounded text-lg leading-none text-olive-500 transition-colors hover:bg-olive-900/70 hover:text-white disabled:pointer-events-none sm:flex"
+              className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-full text-xl leading-none text-olive-400 transition-colors active:bg-base-750 disabled:pointer-events-none md:mr-0 md:size-7 md:rounded md:text-lg md:text-olive-500 md:hover:bg-olive-900/70 md:hover:text-white"
             >
               {loading ? <Spinner /> : <PiArrowClockwise />}
             </button>
           )}
         </div>
+      </div>
+    </nav>
+  );
+}
+
+function TabBar({ tab, onTab }) {
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-base-700 bg-base-900 pb-safe md:hidden">
+      <div className="mx-auto flex max-w-2xl">
+        {TABS.map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onTab(id)}
+            aria-current={tab === id ? "page" : undefined}
+            className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${tab === id ? "text-olive-300" : "text-base-400"}`}
+          >
+            <Icon className="h-6 w-6" />
+            {label}
+          </button>
+        ))}
       </div>
     </nav>
   );
@@ -129,7 +150,7 @@ export default function App() {
     <>
       <Navbar tab={tab} onTab={setTab} loading={loading} onRefresh={ready ? refreshShelf : null} />
 
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 pt-6 pb-[calc(var(--safe-bottom)+6rem)] sm:px-6 md:py-10">
         {expired && (
           <Banner
             action={
@@ -157,6 +178,7 @@ export default function App() {
         )}
       </main>
 
+      <TabBar tab={tab} onTab={setTab} />
       <FastScroller />
     </>
   );
