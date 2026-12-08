@@ -1,8 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { MOCK, drive as mockDrive } from "virtual:mock-drive";
 import * as onedrive from "./onedrive";
 import { readJson, writeJson } from "./storage";
 
-const CACHE_KEY = "digitalshelf-web:shelf";
+const CACHE_KEY = MOCK ? "digitalshelf-web:mock-shelf-cache" : "digitalshelf-web:shelf";
+const drive = MOCK ? mockDrive : onedrive;
 const COVER_CACHE = "digitalshelf-web-covers";
 
 const cached = readJson(CACHE_KEY);
@@ -46,7 +48,7 @@ export function refreshShelf() {
   if (!onedrive.isConnected() || !onedrive.getOneDrive().root) return Promise.resolve();
 
   update({ loading: true, error: "" });
-  refreshing = onedrive
+  refreshing = drive
     .readShelf()
     .then(setShelf, (error) => update({ error: error.message }))
     .finally(() => {
@@ -60,17 +62,17 @@ export async function saveComic(comic, pendingCover, itemCovers = {}) {
   const payload = { ...comic, removeCover: pendingCover?.type === "remove" };
   delete payload.isNew;
 
-  let { result: saved, shelf } = await onedrive.saveComic(payload);
+  let { result: saved, shelf } = await drive.saveComic(payload);
   setShelf(shelf);
 
   if (pendingCover?.type === "file") {
-    ({ shelf } = await onedrive.uploadCover(saved.id, pendingCover.data));
+    ({ shelf } = await drive.uploadCover(saved.id, pendingCover.data));
     setShelf(shelf);
   }
 
   for (const [itemId, change] of Object.entries(itemCovers || {})) {
     if (!saved.items.some((item) => item.id === itemId)) continue;
-    ({ shelf } = await onedrive.uploadItemCover(saved.id, itemId, change.type === "file" ? change.data : null));
+    ({ shelf } = await drive.uploadItemCover(saved.id, itemId, change.type === "file" ? change.data : null));
     setShelf(shelf);
   }
 
@@ -78,7 +80,7 @@ export async function saveComic(comic, pendingCover, itemCovers = {}) {
 }
 
 export async function deleteComic(comicId) {
-  const { shelf } = await onedrive.deleteComic(comicId);
+  const { shelf } = await drive.deleteComic(comicId);
   setShelf(shelf);
 }
 
@@ -106,7 +108,7 @@ export function shelfImageBlob(cover) {
     const cache = await openCoverCache();
     const hit = await cache?.match(request);
     if (hit) return hit.blob();
-    const blob = await onedrive.fetchShelfCover(cover);
+    const blob = await drive.fetchShelfCover(cover);
     cache?.put(request, new Response(blob, { headers: { "Content-Type": "image/jpeg" } })).catch(() => null);
     return blob;
   })().catch(() => {

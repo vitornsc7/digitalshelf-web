@@ -177,6 +177,7 @@ export default function ShelfPage({ ready, onSetup }) {
           {comics.map(({ comic }) => (
             <div
               key={comic.id}
+              data-scroll-letter={initialOf(comic.authors[0])}
               className="min-w-0 scroll-my-24"
               ref={(element) => {
                 if (element) tiles.current.set(comic.id, element);

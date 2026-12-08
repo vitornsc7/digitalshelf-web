@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { collator } from "./formats";
 import { normalizeComic } from "./shelf";
 import { readJson, writeJson } from "./storage";
+import { MOCK, MOCK_STATE } from "virtual:mock-drive";
 
 const AUTHORITY = "https://login.microsoftonline.com/consumers/oauth2/v2.0";
 const GRAPH = "https://graph.microsoft.com/v1.0";
@@ -11,12 +12,12 @@ const PKCE_KEY = "digitalshelf-web:pkce";
 const SILENT_KEY = "digitalshelf-web:silent-login";
 const SILENT_ERRORS = new Set(["login_required", "interaction_required", "consent_required"]);
 
-let state = readJson(STORAGE_KEY, {});
+let state = MOCK ? MOCK_STATE : readJson(STORAGE_KEY, {});
 const listeners = new Set();
 
 function setState(changes) {
   state = { ...state, ...changes };
-  writeJson(STORAGE_KEY, state);
+  if (!MOCK) writeJson(STORAGE_KEY, state);
   for (const listener of listeners) listener();
 }
 

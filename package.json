@@ -9,10 +9,12 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode mock",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "apk": "node scripts/copy-apk.js"
+    "apk": "node scripts/copy-apk.js",
+    "fixture": "node scripts/make-fixture.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

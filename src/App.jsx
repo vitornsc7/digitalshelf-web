@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { PiArrowClockwise, PiWarningCircle, PiX } from "react-icons/pi";
+import FastScroller from "./components/FastScroller";
 import Logo from "./components/Logo";
 import PageLoader from "./components/PageLoader";
 import { Spinner } from "./components/ui";
@@ -155,6 +156,8 @@ export default function App() {
           <SettingsPage onError={setError} />
         )}
       </main>
+
+      <FastScroller />
     </>
   );
 }
