@@ -6,7 +6,7 @@ const CHIP =
 const ACTIVE = "text-base-950";
 const IDLE = "text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100";
 
-export default function FilterChips({ filter, onFilter }) {
+export default function FilterChips({ filter, onFilter, options = SHELF_FILTERS }) {
   const container = useRef(null);
   const chips = useRef(new Map());
   const [pill, setPill] = useState(null);
@@ -50,7 +50,7 @@ export default function FilterChips({ filter, onFilter }) {
           style={{ left: pill.left, top: pill.top, width: pill.width, height: pill.height }}
         />
       )}
-      {SHELF_FILTERS.map((option) => (
+      {options.map((option) => (
         <button
           key={option.value}
           ref={(element) => {

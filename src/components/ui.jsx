@@ -98,14 +98,12 @@ export function Spinner({ className = "" }) {
 
 export function Button({ variant = "primary", className = "", loading = false, disabled, children, ...props }) {
   const styles = {
-    primary:
-      "bg-primary text-on-primary active:bg-primary-hover desktop:bg-olive-100 desktop:text-base-950 desktop:hover:bg-white",
+    primary: "bg-olive-100 text-base-950 active:bg-white desktop:hover:bg-white",
     secondary:
-      "bg-secondary text-olive-100 ring-1 ring-inset ring-secondary-line active:bg-secondary-hover desktop:bg-transparent desktop:ring-0 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100",
-    danger:
-      "bg-red-900/40 text-red-300 active:bg-red-900/60 desktop:bg-olive-900/60 desktop:text-olive-100 desktop:hover:bg-olive-800 desktop:hover:text-white",
+      "bg-olive-900/60 text-olive-100 active:bg-olive-800 desktop:bg-transparent desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100",
+    danger: "bg-olive-900/60 text-olive-100 active:bg-olive-800 desktop:hover:bg-olive-800 desktop:hover:text-white",
     ghost:
-      "text-olive-200 active:bg-base-750 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-white",
+      "text-olive-300 active:bg-base-750 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-white",
   };
 
   return (
@@ -113,7 +111,7 @@ export function Button({ variant = "primary", className = "", loading = false, d
       type="button"
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors desktop:h-8 desktop:rounded-full desktop:px-4 desktop:py-0 desktop:font-normal desktop:outline-none desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300 ${loading ? "cursor-progress!" : "disabled:opacity-40"
+      className={`inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 desktop:h-8 desktop:px-4 ${loading ? "cursor-progress!" : "disabled:opacity-40"
         } ${styles[variant]} ${className}`}
       {...props}
     >

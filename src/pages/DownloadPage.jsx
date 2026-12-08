@@ -1,6 +1,5 @@
 import { PiAndroidLogo, PiDownloadSimpleBold } from "react-icons/pi";
 import Logo from "../components/Logo";
-import { Spinner } from "../components/ui";
 import { apkDetails, APK_URL, useApkInfo } from "../lib/apk";
 
 const STEPS = [
@@ -22,33 +21,36 @@ export default function DownloadPage() {
         Leitor de livros e mangás para celular e tablet, com a estante sincronizada pelo OneDrive.
       </p>
 
-      {apk === undefined ? (
-        <Spinner className="mb-8 text-2xl text-olive-500" />
-      ) : apk ? (
-        <>
-          <a
-            href={APK_URL}
-            download="DigitalShelf.apk"
-            className="mb-3 flex w-full items-center justify-center gap-3 rounded-lg bg-primary px-6 py-4 text-base font-semibold text-snow transition-colors hover:bg-primary-hover"
-          >
-            <PiDownloadSimpleBold className="text-xl" /> Baixar o app
-          </a>
-          <p className="mb-10 text-xs text-olive-500">{apkDetails(apk)}</p>
-
-          <ol className="w-full space-y-3 text-left text-sm text-olive-400">
-            {STEPS.map((step, index) => (
-              <li key={step} className="flex gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-olive-700 text-xs text-olive-300">
-                  {index + 1}
-                </span>
-                <span className="pt-0.5">{step}</span>
-              </li>
-            ))}
-          </ol>
-        </>
+      {apk ? (
+        <a
+          href={APK_URL}
+          download="DigitalShelf.apk"
+          className="mb-3 flex w-full items-center justify-center gap-3 rounded-lg bg-primary px-6 py-4 text-base font-semibold text-snow transition-colors hover:bg-primary-hover"
+        >
+          <PiDownloadSimpleBold className="text-xl" /> Baixar o app
+        </a>
       ) : (
-        <p className="mb-8 text-sm text-olive-400">O app ainda não está disponível para download.</p>
+        <span
+          aria-disabled="true"
+          className="pointer-events-none mb-3 flex w-full items-center justify-center gap-3 rounded-lg bg-primary px-6 py-4 text-base font-semibold text-snow opacity-40"
+        >
+          <PiDownloadSimpleBold className="text-xl" /> Baixar o app
+        </span>
       )}
+      <p className="mb-10 min-h-4 text-xs text-olive-500">
+        {apk ? apkDetails(apk) : apk === null ? "O app ainda não está disponível para download." : ""}
+      </p>
+
+      <ol className="w-full space-y-3 text-left text-sm text-olive-400">
+        {STEPS.map((step, index) => (
+          <li key={step} className="flex gap-3">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-olive-700 text-xs text-olive-300">
+              {index + 1}
+            </span>
+            <span className="pt-0.5">{step}</span>
+          </li>
+        ))}
+      </ol>
 
       <div className="mt-12 flex gap-4 text-xs text-olive-500">
         <a href="/" className="underline decoration-olive-700 underline-offset-2 hover:text-white">

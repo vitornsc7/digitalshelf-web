@@ -15,10 +15,10 @@ export default function PagesInput({ value, onChange, disabled = false, placehol
           const digits = event.target.value.replace(/\D/g, "").slice(0, 6);
           onChange?.(digits ? Number(digits) : null);
         }}
-        className={`${INPUT} disabled:opacity-60 ${filled ? "pr-11! text-right desktop:pr-9!" : ""}`}
+        className={`${INPUT} disabled:opacity-60 ${filled ? "pr-9! text-right" : ""}`}
       />
       {filled && (
-        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-olive-500 desktop:right-0 desktop:text-olive-600">
+        <span className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2 text-sm text-olive-600">
           pág.
         </span>
       )}

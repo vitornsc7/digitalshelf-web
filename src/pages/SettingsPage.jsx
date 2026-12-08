@@ -224,22 +224,22 @@ function AndroidSection() {
         para baixar e instalar.
       </p>
 
-      {apk === undefined ? (
-        <Spinner className="text-lg text-olive-500" />
-      ) : apk ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <a
-            href={APK_URL}
-            download="DigitalShelf.apk"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-olive-100 px-5 text-sm text-base-950 outline-none transition-colors hover:bg-white desktop:h-8 desktop:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300"
-          >
+      <div className="flex flex-wrap items-center gap-3">
+        {apk ? (
+          <a href={APK_URL} download="DigitalShelf.apk" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-olive-100 px-5 text-sm text-base-950 outline-none transition-colors hover:bg-white desktop:h-8 desktop:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300">
             <PiDownloadSimple className="text-base" /> Baixar o app
           </a>
+        ) : (
+          <span aria-disabled="true" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-olive-100 px-5 text-sm text-base-950 outline-none transition-colors hover:bg-white desktop:h-8 desktop:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 pointer-events-none opacity-40">
+            <PiDownloadSimple className="text-base" /> Baixar o app
+          </span>
+        )}
+        {apk ? (
           <span className="text-sm text-olive-600">{apkDetails(apk)}</span>
-        </div>
-      ) : (
-        <p className="text-sm text-olive-500">O APK ainda não foi publicado nesta página.</p>
-      )}
+        ) : (
+          apk === null && <span className="text-sm text-olive-600">O APK ainda não foi publicado nesta página.</span>
+        )}
+      </div>
     </div>
   );
 }

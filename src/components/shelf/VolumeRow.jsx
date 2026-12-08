@@ -16,7 +16,7 @@ import ImageProcessing from "./ImageProcessing";
 import PagesInput from "./PagesInput";
 
 const ICON =
-  "rounded-lg p-2 text-lg text-olive-300 transition-colors active:bg-base-750 desktop:rounded-full desktop:text-olive-500 desktop:outline-none desktop:hover:bg-olive-900/60 desktop:hover:text-white desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300";
+  "touch-ui rounded-full p-2.5 text-lg text-olive-500 transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 active:bg-olive-900/60 desktop:p-2 desktop:hover:bg-olive-900/60 desktop:hover:text-white";
 
 export function ToggleIcon({ active, onChange, onIcon: On, offIcon: Off, label, activeClass }) {
   return (
@@ -25,7 +25,7 @@ export function ToggleIcon({ active, onChange, onIcon: On, offIcon: Off, label, 
       aria-pressed={active}
       aria-label={label}
       onClick={() => onChange(!active)}
-      className={`rounded-lg p-2 text-xl transition-colors active:bg-base-750 desktop:rounded-full desktop:outline-none desktop:hover:bg-olive-900/60 desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300 ${active ? activeClass : "text-olive-600 desktop:text-olive-700 desktop:hover:text-olive-300"
+      className={`touch-ui rounded-full p-2.5 text-xl transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 active:bg-olive-900/60 desktop:p-2 desktop:hover:bg-olive-900/60 ${active ? activeClass : "text-olive-700 desktop:hover:text-olive-300"
         }`}
     >
       {active ? <On /> : <Off />}
@@ -70,14 +70,14 @@ export default function VolumeRow({
   const [contentRef, coverHeight] = useContentHeight();
 
   return (
-    <li className="rounded-xl border border-base-700 bg-base-850 p-2 transition-colors desktop:rounded-none desktop:border-0 desktop:border-b desktop:border-olive-900 desktop:bg-transparent desktop:px-0 desktop:py-3">
+    <li className="border-b border-olive-900 py-3">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onPickCover}
           aria-label={coverSrc ? "Trocar capa do volume" : "Escolher capa do volume"}
           style={{ height: coverHeight }}
-          className="relative aspect-[2/3] shrink-0 overflow-hidden rounded-md border border-base-600 bg-base-800 text-olive-500 transition-colors active:border-olive-500 desktop:border-0 desktop:bg-olive-900/60 desktop:text-olive-700 desktop:outline-none desktop:hover:text-olive-300 desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300"
+          className="relative aspect-[2/3] shrink-0 overflow-hidden rounded-md bg-olive-900/60 text-olive-700 transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 active:text-olive-300 desktop:hover:text-olive-300"
         >
           {coverSrc ? (
             <img src={coverSrc} alt="" className="h-full w-full object-cover" />
@@ -89,18 +89,18 @@ export default function VolumeRow({
 
         <div ref={contentRef} className="min-w-0 flex-1 space-y-1.5 sm:flex sm:items-center sm:gap-2 sm:space-y-0">
           <div className="flex min-w-0 flex-1 items-center gap-1">
-            <span className="w-5 shrink-0 text-center text-xs font-bold text-olive-500 desktop:text-sm desktop:font-normal desktop:text-olive-700">{index + 1}</span>
+            <span className="w-5 shrink-0 text-center text-sm text-olive-700">{index + 1}</span>
             <input
               value={item.title}
               aria-label="Título do volume"
               placeholder={titlePlaceholder}
               onChange={(event) => set({ title: event.target.value })}
-              className="w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 py-2 text-sm font-medium text-white outline-none transition-colors placeholder:text-olive-600 focus:border-olive-500 focus:bg-base-800 desktop:text-base desktop:font-normal desktop:text-olive-200 desktop:hover:bg-olive-900/40 desktop:focus:border-transparent desktop:focus:bg-olive-900/60 desktop:focus:text-white"
+              className="w-full min-w-0 rounded-md bg-transparent px-2 py-2 text-base text-olive-200 outline-none transition-colors placeholder:text-olive-700 focus:bg-olive-900/60 focus:text-white desktop:hover:bg-olive-900/40"
             />
           </div>
 
           <div className="flex items-center gap-0.5 sm:gap-1">
-            <PagesInput value={item.pages} onChange={(pages) => set({ pages })} className="w-28 shrink-0 sm:w-32" />
+            <PagesInput value={item.pages} onChange={(pages) => set({ pages })} className="w-24 shrink-0 sm:w-28" />
             <span className="flex-1 sm:hidden" />
             <ToggleIcon
               active={item.read}
@@ -108,7 +108,7 @@ export default function VolumeRow({
               onIcon={PiCheckCircleFill}
               offIcon={PiCircle}
               label={item.read ? "Lido" : "Não lido"}
-              activeClass="text-olive-400 desktop:text-olive-200"
+              activeClass="text-olive-200"
             />
             <ToggleIcon
               active={item.owned}
@@ -116,14 +116,14 @@ export default function VolumeRow({
               onIcon={PiBooksFill}
               offIcon={PiBooks}
               label={item.owned ? "Tenho na estante" : "Não tenho na estante"}
-              activeClass="text-sky-300 desktop:text-olive-200"
+              activeClass="text-olive-200"
             />
             <button
               type="button"
               aria-label="Mais opções do volume"
               aria-expanded={open}
               onClick={() => setOpen(!open)}
-              className={`${ICON} ${open ? "bg-base-750 text-white! desktop:bg-olive-900/60" : ""}`}
+              className={`${ICON} ${open ? "bg-olive-900/60 text-white!" : ""}`}
             >
               <PiDotsThreeVerticalBold />
             </button>
@@ -132,7 +132,7 @@ export default function VolumeRow({
       </div>
 
       {open && (
-        <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-base-700 pt-2 desktop:mt-3 desktop:border-0 desktop:pt-0 desktop:pl-14">
+        <div className="mt-3 flex flex-wrap items-center gap-2 sm:pl-14">
           <Button variant="secondary" onClick={onPickCover} disabled={processingCover}>
             <PiImageBold /> {coverSrc ? "Trocar capa" : "Escolher capa"}
           </Button>

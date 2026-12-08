@@ -235,8 +235,6 @@ export default function ShelfPage({ ready, onSetup }) {
             key={filter}
             entries={comics}
             onOpen={({ comic }) => setEditing(comic)}
-            onPatch={patchComic}
-            editable={ready}
             letterOf={({ comic }) => initialOf(comic.authors[0])}
           />
         )

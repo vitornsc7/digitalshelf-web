@@ -92,7 +92,6 @@ export default function ComicEditPage({ comic, onClose }) {
 
       <ComicEditor
         key={comic.id}
-        desktop
         comic={comic}
         suggestions={suggestions}
         libraries={libraries}
