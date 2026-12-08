@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { PiArrowClockwise, PiWarningCircle, PiX } from "react-icons/pi";
 import Logo from "./components/Logo";
 import PageLoader from "./components/PageLoader";
@@ -15,22 +15,31 @@ const TABS = [
   ["ajustes", "AJUSTES"],
 ];
 
-const tabFromHash = () => {
-  const id = window.location.hash.replace(/^#\/?/, "");
+const pathFor = (id) => (id === "estante" ? "/" : `/${id}`);
+
+const legacyTab = window.location.hash.replace(/^#\/?/, "");
+if (legacyTab && TABS.some(([id]) => id === legacyTab)) {
+  window.history.replaceState(null, "", `${pathFor(legacyTab)}${window.location.search}`);
+}
+
+const tabFromPath = () => {
+  const id = window.location.pathname.replace(/^\/+|\/+$/g, "");
   return TABS.some(([tab]) => tab === id) ? id : "estante";
 };
 
-function useTab() {
-  const [tab, setTab] = useState(tabFromHash);
+function subscribeLocation(listener) {
+  window.addEventListener("popstate", listener);
+  return () => window.removeEventListener("popstate", listener);
+}
 
-  useEffect(() => {
-    const onHash = () => setTab(tabFromHash());
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+function useTab() {
+  const tab = useSyncExternalStore(subscribeLocation, tabFromPath);
 
   const go = (id) => {
-    window.location.hash = `/${id}`;
+    if (id !== tab) {
+      window.history.pushState(null, "", pathFor(id));
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
     window.scrollTo(0, 0);
   };
 

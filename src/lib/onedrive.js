@@ -79,7 +79,7 @@ export async function startLogin({ silent = false } = {}) {
 
   const verifier = randomString(48);
   const nonce = randomString(16);
-  writeSession(PKCE_KEY, { verifier, state: nonce, silent });
+  writeSession(PKCE_KEY, { verifier, state: nonce, silent, returnTo: window.location.pathname });
 
   const params = new URLSearchParams({
     client_id: id,
@@ -145,7 +145,7 @@ async function finishRedirect() {
 
   const pending = readSession(PKCE_KEY);
   writeSession(PKCE_KEY, null);
-  window.history.replaceState(null, "", `${url.pathname}${url.hash}`);
+  window.history.replaceState(null, "", pending?.returnTo || url.pathname);
 
   if (!pending || pending.state !== url.searchParams.get("state")) {
     throw new Error("O login não pôde ser confirmado. Tente de novo.");

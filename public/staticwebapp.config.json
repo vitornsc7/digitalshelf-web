@@ -1,12 +1,12 @@
 {
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/assets/*", "/*.{apk,json,svg,png,ico,txt}"]
+  },
   "mimeTypes": {
     ".apk": "application/vnd.android.package-archive"
   },
   "routes": [
-    {
-      "route": "/download",
-      "rewrite": "/index.html"
-    },
     {
       "route": "/DigitalShelf.apk",
       "headers": {
