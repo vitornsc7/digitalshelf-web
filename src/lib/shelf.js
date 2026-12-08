@@ -32,6 +32,63 @@ const text = (value, max = 500) => (typeof value === "string" ? value.trim().sli
 const textList = (value) =>
   Array.isArray(value) ? value.map((item) => text(item, 100)).filter(Boolean).slice(0, 50) : [];
 
+const SUGGESTION_LIMIT = 3000;
+
+const suggestionKey = (value) => value.toLocaleLowerCase("pt-BR");
+
+function addSuggestions(list, values, { replace = false } = {}) {
+  const result = [...list];
+  const index = new Map(result.map((item, position) => [suggestionKey(item), position]));
+  for (const value of values) {
+    const clean = typeof value === "string" ? value.trim() : "";
+    if (!clean) continue;
+    const position = index.get(suggestionKey(clean));
+    if (position === undefined) {
+      index.set(suggestionKey(clean), result.length);
+      result.push(clean);
+    } else if (replace) {
+      result[position] = clean;
+    }
+  }
+  return result.slice(-SUGGESTION_LIMIT);
+}
+
+export function rememberSuggestions(shelf, comic) {
+  const current = shelf.suggestions || {};
+  shelf.suggestions = {
+    authors: addSuggestions(current.authors || [], comic.authors || [], { replace: true }),
+    publishers: addSuggestions(current.publishers || [], [comic.publisher], { replace: true }),
+    categories: addSuggestions(current.categories || [], [comic.category], { replace: true }),
+  };
+}
+
+export function collectSuggestions(shelves) {
+  let authors = [];
+  let publishers = [];
+  let categories = [];
+
+  for (const shelf of shelves) {
+    if (!shelf) continue;
+    const saved = shelf.suggestions || {};
+    const comics = shelf.comics || [];
+    authors = addSuggestions(authors, [...comics.flatMap((comic) => comic.authors || []), ...(saved.authors || [])]);
+    publishers = addSuggestions(publishers, [...comics.map((comic) => comic.publisher), ...(saved.publishers || [])]);
+    categories = addSuggestions(categories, [...comics.map((comic) => comic.category), ...(saved.categories || [])]);
+  }
+
+  return {
+    authors: authors.sort(collator.compare),
+    publishers: publishers.sort(collator.compare),
+    categories: categories.sort(collator.compare),
+  };
+}
+
+export function completionFor(options, typed) {
+  if (!typed || !options?.length) return null;
+  const key = suggestionKey(typed);
+  return options.find((option) => option.length > typed.length && suggestionKey(option).startsWith(key)) || null;
+}
+
 export function normalizeRating(value) {
   const number = Math.round(Number(value) * 2) / 2;
   return Number.isFinite(number) && number >= 0.5 && number <= 5 ? number : null;

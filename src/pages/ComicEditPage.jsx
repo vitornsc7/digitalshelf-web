@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { PiArrowLeft } from "react-icons/pi";
 import ComicEditor from "../components/shelf/ComicEditor";
 import { useOneDrive } from "../lib/onedrive";
-import { deleteComic, saveComic, useShelfImageUrls } from "../lib/store";
+import { collectSuggestions } from "../lib/shelf";
+import { deleteComic, saveComic, useShelf, useShelfImageUrls } from "../lib/store";
 
 const COVER_MAX_WIDTH = 500;
 const COVER_MAX_HEIGHT = 600;
@@ -23,6 +24,8 @@ async function resizeCover(file) {
 
 export default function ComicEditPage({ comic, onClose }) {
   const { root } = useOneDrive();
+  const { shelf } = useShelf();
+  const suggestions = useMemo(() => collectSuggestions([shelf]), [shelf]);
   const inputRef = useRef(null);
   const pickResolver = useRef(null);
   const [saving, setSaving] = useState(false);
@@ -91,6 +94,7 @@ export default function ComicEditPage({ comic, onClose }) {
         key={comic.id}
         desktop
         comic={comic}
+        suggestions={suggestions}
         libraries={libraries}
         libraryId={libraryId}
         coverSrc={coverUrls[COVER_KEY] || null}

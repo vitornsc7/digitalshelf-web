@@ -19,6 +19,7 @@ import { splitList } from "../../lib/shelf";
 import BookCover from "../BookCover";
 import StarRating from "../StarRating";
 import { Button } from "../ui";
+import AutocompleteInput from "./AutocompleteInput";
 import ImageProcessing from "./ImageProcessing";
 import PagesInput from "./PagesInput";
 import { INPUT } from "./styles";
@@ -54,6 +55,8 @@ function FlagButton({ active, onClick, onIcon: On, offIcon: Off, children, activ
 }
 
 const COVER_KEY = "__cover__";
+
+const NO_SUGGESTIONS = { authors: [], publishers: [], categories: [] };
 
 const DESKTOP_HINTS = {
   title: "Obrigatório",
@@ -95,6 +98,7 @@ export default function ComicEditor({
   onCancel,
   onSavingChange,
   desktop = false,
+  suggestions = NO_SUGGESTIONS,
 }) {
   const hints = desktop ? DESKTOP_HINTS : MOBILE_HINTS;
   const [libraryId, setLibraryId] = useState(initialLibraryId || libraries[0]?.libraryId);
@@ -289,10 +293,12 @@ export default function ComicEditor({
               />
             </Field>
             <Field label="Autores" className="order-2 col-span-2 sm:order-0 sm:col-span-1">
-              <input
+              <AutocompleteInput
                 value={draft.authorsText}
                 placeholder={hints.authors}
-                onChange={(event) => set({ authorsText: event.target.value })}
+                onChange={(authorsText) => set({ authorsText })}
+                options={suggestions.authors}
+                multiple
                 className={INPUT}
               />
             </Field>
@@ -306,18 +312,20 @@ export default function ComicEditor({
               />
             </Field>
             <Field label="Editora" className="order-3 col-span-2 sm:order-0 sm:col-span-1">
-              <input
+              <AutocompleteInput
                 value={draft.publisher || ""}
                 placeholder={hints.publisher}
-                onChange={(event) => set({ publisher: event.target.value })}
+                onChange={(publisher) => set({ publisher })}
+                options={suggestions.publishers}
                 className={INPUT}
               />
             </Field>
             <Field label="Categoria" className="order-4 sm:order-0">
-              <input
+              <AutocompleteInput
                 value={draft.category || ""}
                 placeholder={hints.category}
-                onChange={(event) => set({ category: event.target.value })}
+                onChange={(category) => set({ category })}
+                options={suggestions.categories}
                 className={INPUT}
               />
             </Field>
