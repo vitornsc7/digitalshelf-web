@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   PiBooksDuotone,
   PiListBullets,
@@ -44,7 +44,15 @@ function ComicTile({ comic, onOpen }) {
 
 export default function ShelfPage({ ready, onSetup }) {
   const { shelf, loading, error } = useShelf();
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditingState] = useState(null);
+  const shelfScroll = useRef(0);
+  const setEditing = (value) => {
+    if (value && !editing) shelfScroll.current = window.scrollY;
+    setEditingState(value);
+  };
+  useLayoutEffect(() => {
+    window.scrollTo(0, editing ? 0 : shelfScroll.current);
+  }, [editing]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [searching, setSearching] = useState(false);
