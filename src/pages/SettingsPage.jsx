@@ -90,45 +90,47 @@ function AzureSection({ onError }) {
     <div className="border-b border-olive-800 pb-8">
       <SectionTitle icon={PiKey}>Conta Microsoft</SectionTitle>
 
-      <div className={`${BOX} mb-5 text-sm text-olive-500`}>
-        <p className="mb-2 text-olive-300">Como configurar o app no Azure</p>
-        <ol className="list-decimal space-y-1.5 pl-5">
-          <li>
-            Em{" "}
-            <a className={LINK} href="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade" target="_blank" rel="noreferrer">
-              Registros de aplicativo
-            </a>
-            , crie um registro (ou use o mesmo do app Android) que aceite contas pessoais da Microsoft.
-          </li>
-          <li>
-            Em Autenticação, adicione a plataforma <span className="text-olive-300">Aplicativo de página única (SPA)</span> com
-            este endereço de redirecionamento:
-          </li>
-        </ol>
-        <div className="mt-3 mb-3">
-          <CopyField value={redirectUri()} />
-        </div>
-        <ol start={3} className="list-decimal space-y-1.5 pl-5">
-          <li>Copie o “ID do aplicativo (cliente)” da visão geral e cole abaixo.</li>
-        </ol>
-      </div>
+      {!account && (
+        <>
+          <div className={`${BOX} mb-5 text-sm text-olive-500`}>
+            <p className="mb-2 text-olive-300">Como configurar o app no Azure</p>
+            <ol className="list-decimal space-y-1.5 pl-5">
+              <li>
+                Em{" "}
+                <a className={LINK} href="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade" target="_blank" rel="noreferrer">
+                  Registros de aplicativo
+                </a>
+                , crie um registro (ou use o mesmo do app Android) que aceite contas pessoais da Microsoft.
+              </li>
+              <li>
+                Em Autenticação, adicione a plataforma <span className="text-olive-300">Aplicativo de página única (SPA)</span> com
+                este endereço de redirecionamento:
+              </li>
+            </ol>
+            <div className="mt-3 mb-3">
+              <CopyField value={redirectUri()} />
+            </div>
+            <ol start={3} className="list-decimal space-y-1.5 pl-5">
+              <li>Copie o “ID do aplicativo (cliente)” da visão geral e cole abaixo.</li>
+            </ol>
+          </div>
 
-      <label className="mb-1 block text-xs text-olive-500">ID do aplicativo (cliente)</label>
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <input
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder="00000000-0000-0000-0000-000000000000"
-          spellCheck={false}
-          className={`${INPUT} flex-1 basis-72`}
-        />
-        {(dirty || !connected) && (
-          <Button onClick={connect} disabled={!valid} loading={busy}>
-            {!busy && <PiSignIn className="text-lg" />}
-            {account && !dirty ? "Entrar de novo" : "Conectar"}
-          </Button>
-        )}
-      </div>
+          <label className="mb-1 block text-xs text-olive-500">ID do aplicativo (cliente)</label>
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <input
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              placeholder="00000000-0000-0000-0000-000000000000"
+              spellCheck={false}
+              className={`${INPUT} flex-1 basis-72`}
+            />
+            <Button onClick={connect} disabled={!valid} loading={busy}>
+              {!busy && <PiSignIn className="text-lg" />}
+              Conectar
+            </Button>
+          </div>
+        </>
+      )}
 
       {account && (
         <div className="flex items-center gap-3">
@@ -138,6 +140,12 @@ function AzureSection({ onError }) {
             {account.name && account.email && <span className="ml-2 text-olive-500">{account.email}</span>}
             {!connected && <span className="ml-2 text-red-400">sessão expirada</span>}
           </div>
+          {!connected && (
+            <Button onClick={connect} loading={busy}>
+              {!busy && <PiSignIn className="text-lg" />}
+              Entrar de novo
+            </Button>
+          )}
           <Button
             variant="secondary"
             onClick={() => {

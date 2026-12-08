@@ -40,7 +40,7 @@ function useTab() {
 function Navbar({ tab, onTab, loading, onRefresh }) {
   return (
     <nav className="sticky top-0 z-30 border-b border-olive-800 bg-base-950/80 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <button type="button" onClick={() => onTab("estante")} className="shrink-0 outline-none">
           <Logo />
         </button>
@@ -62,7 +62,7 @@ function Navbar({ tab, onTab, loading, onRefresh }) {
               title="Atualizar a estante"
               onClick={onRefresh}
               disabled={loading}
-              className="hidden size-8 items-center justify-center rounded text-lg leading-none text-olive-500 transition-colors hover:bg-olive-900/70 hover:text-white disabled:pointer-events-none sm:flex"
+              className="hidden size-7 shrink-0 items-center justify-center rounded text-lg leading-none text-olive-500 transition-colors hover:bg-olive-900/70 hover:text-white disabled:pointer-events-none sm:flex"
             >
               {loading ? <Spinner /> : <PiArrowClockwise />}
             </button>
