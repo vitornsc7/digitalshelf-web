@@ -54,9 +54,9 @@ function AccountSection({ onError }) {
         <div className="flex flex-wrap items-center gap-3">
           <span className={`h-2 w-2 shrink-0 rounded-full ${connected ? "bg-olive-400" : "bg-red-400"}`} />
           <div className="min-w-0 flex-1 text-sm">
-            <span className="text-olive-200">{account.name || account.email}</span>
-            {account.name && account.email && <span className="ml-2 text-olive-500">{account.email}</span>}
-            {!connected && <span className="ml-2 text-red-400">sessão expirada</span>}
+            <div className="truncate text-olive-200">{account.name || account.email}</div>
+            {account.name && account.email && <div className="truncate text-olive-500">{account.email}</div>}
+            {!connected && <div className="text-red-400">sessão expirada</div>}
           </div>
           {!connected && (
             <Button onClick={connect} loading={busy}>
