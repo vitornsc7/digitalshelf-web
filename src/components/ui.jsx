@@ -24,7 +24,7 @@ export function Toggle({ checked, onChange, disabled }) {
 export function Segmented({ value, options, onChange, compact = false, columns }) {
   return (
     <div
-      className={`${columns ? "grid" : "flex"} w-full gap-1 rounded-lg bg-base-800 p-1 desktop:w-auto desktop:gap-1 desktop:bg-transparent desktop:p-0`}
+      className={`${columns ? "grid" : "flex"} w-full gap-2 desktop:w-auto desktop:gap-1`}
       style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((option) => (
@@ -32,9 +32,9 @@ export function Segmented({ value, options, onChange, compact = false, columns }
           key={String(option.value)}
           type="button"
           onClick={() => onChange(option.value)}
-          className={`${compact ? "flex-auto px-1.5 text-[11px] whitespace-nowrap" : "flex-1 px-2 text-xs"} rounded-md py-2 font-semibold transition-colors desktop:flex-none desktop:h-8 desktop:rounded-full desktop:px-4 desktop:py-0 desktop:text-sm desktop:font-normal desktop:outline-none desktop:focus-visible:outline-2 desktop:focus-visible:outline-offset-2 desktop:focus-visible:outline-olive-300 ${value === option.value
-            ? "bg-primary text-on-primary desktop:bg-olive-100 desktop:text-base-950 shadow-none"
-            : "text-olive-200 active:bg-base-650 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100"
+          className={`${compact ? "flex-auto px-2 text-xs whitespace-nowrap" : "flex-1 px-3 text-sm"} touch-ui h-10 min-w-0 truncate rounded-full outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 desktop:h-8 desktop:flex-none desktop:px-4 desktop:text-sm ${value === option.value
+            ? "bg-olive-100 text-base-950"
+            : "bg-olive-900/60 text-olive-300 active:bg-olive-800 desktop:bg-transparent desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100"
             }`}
         >
           {option.label}
