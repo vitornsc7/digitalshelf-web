@@ -11,6 +11,10 @@ const STORAGE_KEY = "digitalshelf-web:onedrive";
 const PKCE_KEY = "digitalshelf-web:pkce";
 const SILENT_KEY = "digitalshelf-web:silent-login";
 const SILENT_ERRORS = new Set(["login_required", "interaction_required", "consent_required"]);
+const SESSION_MS = 24 * 60 * 60 * 1000;
+const EXPIRY_MARGIN_MS = 5 * 60 * 1000;
+const RENEW_AFTER_MS = 20 * 60 * 60 * 1000;
+const RENEW_RETRY_MS = 60 * 60 * 1000;
 
 let state = MOCK ? MOCK_STATE : readJson(STORAGE_KEY, {});
 const listeners = new Set();
@@ -71,6 +75,10 @@ function writeSession(key, value) {
 }
 
 export async function startLogin({ silent = false } = {}) {
+  if (MOCK) {
+    window.location.assign(window.location.pathname);
+    return;
+  }
   const id = clientId();
 
   const verifier = randomString(48);
@@ -165,6 +173,7 @@ async function finishRedirect() {
   if (result.status !== 200) throw new Error(tokenError(result.data));
 
   saveTokens(result.data);
+  setState({ sessionStartedAt: Date.now(), renewTriedAt: null });
   writeSession(SILENT_KEY, null);
 
   const me = await graphJson("/me?$select=displayName,userPrincipalName").catch(() => null);
@@ -184,6 +193,24 @@ export function logout() {
 
 function expireSession() {
   setState({ accessToken: null, refreshToken: null, expiresAt: 0 });
+}
+
+export function sessionExpiresIn() {
+  if (!isConnected() || !state.sessionStartedAt) return Infinity;
+  return state.sessionStartedAt + SESSION_MS - EXPIRY_MARGIN_MS - Date.now();
+}
+
+export function checkSession() {
+  if (sessionExpiresIn() <= 0) expireSession();
+}
+
+export function renewSession() {
+  if (MOCK || !isConnected() || !state.sessionStartedAt) return false;
+  if (Date.now() - state.sessionStartedAt < RENEW_AFTER_MS) return false;
+  if (state.renewTriedAt && Date.now() - state.renewTriedAt < RENEW_RETRY_MS) return false;
+  setState({ renewTriedAt: Date.now() });
+  startLogin({ silent: true });
+  return true;
 }
 
 async function accessToken() {

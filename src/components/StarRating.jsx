@@ -12,7 +12,7 @@ export default function StarRating({
   onChange,
   size = "text-xl",
   className = "",
-  onClass = "text-amber-400",
+  onClass = "text-olive-200",
   offClass = "text-olive-700",
 }) {
   const [hover, setHover] = useState(null);

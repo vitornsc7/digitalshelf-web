@@ -6,7 +6,11 @@ export const MOCK = true;
 const STORAGE_KEY = "digitalshelf-web:mock-shelf";
 const LATENCY_MS = 350;
 
+const SESSION_LEFT_MS = 24 * 60 * 60 * 1000 - 5 * 60 * 1000;
+const expireIn = Number(new URLSearchParams(window.location.search).get("expira")) || 0;
+
 export const MOCK_STATE = {
+  sessionStartedAt: expireIn ? Date.now() - SESSION_LEFT_MS + expireIn * 1000 : undefined,
   clientId: "00000000-0000-0000-0000-000000000000",
   refreshToken: "mock",
   accessToken: "mock",

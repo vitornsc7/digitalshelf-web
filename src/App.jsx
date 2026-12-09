@@ -1,10 +1,19 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { PiArrowClockwise, PiBooks, PiChartBar, PiGearSix, PiWarningCircle, PiX } from "react-icons/pi";
+import { PiArrowClockwise, PiBooks, PiChartBar, PiCloudSlash, PiGearSix, PiInfo, PiX } from "react-icons/pi";
 import FastScroller from "./components/FastScroller";
 import Logo from "./components/Logo";
 import PageLoader from "./components/PageLoader";
 import { Spinner } from "./components/ui";
-import { completeLogin, isConnected, resumeSession, startLogin, useOneDrive } from "./lib/onedrive";
+import {
+  checkSession,
+  completeLogin,
+  isConnected,
+  renewSession,
+  resumeSession,
+  sessionExpiresIn,
+  startLogin,
+  useOneDrive,
+} from "./lib/onedrive";
 import { refreshShelf, useShelf } from "./lib/store";
 import SettingsPage from "./pages/SettingsPage";
 import ShelfPage from "./pages/ShelfPage";
@@ -29,6 +38,8 @@ const tabFromPath = () => {
 };
 
 const SHELF_MAX_AGE = 60_000;
+const RENEW_AWAY_MS = 5 * 60 * 1000;
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 function subscribeLocation(listener) {
   window.addEventListener("popstate", listener);
@@ -107,15 +118,58 @@ function TabBar({ tab, onTab }) {
 
 function Banner({ children, onClose, action }) {
   return (
-    <div className="mb-8 flex items-start gap-3 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-      <PiWarningCircle className="mt-0.5 shrink-0 text-lg" />
+    <div className="mb-8 flex items-start gap-3 border-l-2 border-olive-600 py-1 pl-4 text-sm text-olive-300 animate-fade-in">
+      <PiInfo className="mt-0.5 shrink-0 text-lg text-olive-500" />
       <div className="min-w-0 flex-1">{children}</div>
       {action}
       {onClose && (
-        <button type="button" aria-label="Fechar" onClick={onClose} className="shrink-0 text-red-300/70 hover:text-red-200">
+        <button type="button" aria-label="Fechar" onClick={onClose} className="shrink-0 text-olive-500 hover:text-olive-100">
           <PiX />
         </button>
       )}
+    </div>
+  );
+}
+
+const PANEL_ENTER = "animate-[tile-in_500ms_cubic-bezier(0.2,0,0,1)_backwards] motion-reduce:animate-none";
+
+function ReconnectPanel({ onReconnect, delayed }) {
+  return (
+    <div
+      className={`mx-auto flex max-w-sm flex-col items-center py-20 text-center ${PANEL_ENTER}`}
+      style={delayed ? { animationDelay: "350ms" } : undefined}
+    >
+      <PiCloudSlash className="mb-5 text-4xl text-olive-500" />
+      <h2 className="mb-2 text-xl font-light tracking-tight text-olive-50">A conexão com o OneDrive expirou</h2>
+      <p className="mb-7 text-sm text-olive-500">
+        Por segurança, a Microsoft encerra o acesso do site de tempos em tempos. Reconecte para ver e salvar a estante.
+      </p>
+      <button
+        type="button"
+        onClick={onReconnect}
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-olive-100 px-5 text-sm text-base-950 outline-none transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 desktop:h-8 desktop:px-4"
+      >
+        <PiArrowClockwise className="text-base" /> Reconectar
+      </button>
+    </div>
+  );
+}
+
+function SessionGate({ expired, onReconnect, children }) {
+  const [expiredAtStart] = useState(expired);
+
+  if (!expired) return children;
+  if (expiredAtStart) return <ReconnectPanel onReconnect={onReconnect} />;
+
+  return (
+    <div className="relative">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 max-h-[80vh] overflow-hidden animate-[session-out_600ms_cubic-bezier(0.4,0,0.2,1)_forwards] motion-reduce:animate-none motion-reduce:opacity-0"
+      >
+        {children}
+      </div>
+      <ReconnectPanel onReconnect={onReconnect} delayed />
     </div>
   );
 }
@@ -131,15 +185,24 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    let hiddenAt = 0;
     completeLogin()
       .catch((loginError) => active && setError(loginError.message))
       .then(() => {
-        if (!active || resumeSession()) return;
+        if (!active) return;
+        checkSession();
+        if (resumeSession() || renewSession()) return;
         setBooting(false);
         refreshShelf();
       });
     const onVisible = () => {
-      if (document.visibilityState === "visible") refreshShelf({ maxAge: SHELF_MAX_AGE });
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+        return;
+      }
+      checkSession();
+      if (hiddenAt && Date.now() - hiddenAt > RENEW_AWAY_MS && renewSession()) return;
+      refreshShelf({ maxAge: SHELF_MAX_AGE });
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
@@ -148,39 +211,37 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!connected) return undefined;
+    const wait = sessionExpiresIn();
+    if (!Number.isFinite(wait)) return undefined;
+    const timer = setTimeout(checkSession, Math.min(Math.max(wait, 0), MAX_TIMER_MS));
+    return () => clearTimeout(timer);
+  }, [connected]);
+
   if (booting) return <PageLoader />;
 
-  const expired = account && !connected;
+  const expired = Boolean(account && !connected);
+  const reconnect = () => startLogin().catch((loginError) => setError(loginError.message));
 
   return (
     <>
       <Navbar tab={tab} onTab={setTab} loading={loading} onRefresh={ready ? () => refreshShelf() : null} />
 
       <main className="mx-auto max-w-5xl px-4 pt-6 pb-[calc(var(--safe-bottom)+6rem)] sm:px-6 md:py-10">
-        {expired && (
-          <Banner
-            action={
-              <button
-                type="button"
-                onClick={() => startLogin().catch((loginError) => setError(loginError.message))}
-                className="shrink-0 font-semibold text-red-200 underline underline-offset-2 hover:text-white"
-              >
-                Entrar de novo
-              </button>
-            }
-          >
-            A sessão da Microsoft expirou. Entre de novo para salvar mudanças e ver a estante atualizada.
-          </Banner>
-        )}
         {error && <Banner onClose={() => setError("")}>{error}</Banner>}
         {!error && shelfError && ready && <Banner>{shelfError}</Banner>}
 
-        {tab === "estante" ? (
-          <ShelfPage ready={ready} onSetup={() => setTab("ajustes")} />
-        ) : tab === "estatisticas" ? (
-          <StatsPage onSetup={() => setTab("ajustes")} />
-        ) : (
+        {tab === "ajustes" ? (
           <SettingsPage onError={setError} />
+        ) : (
+          <SessionGate expired={expired} onReconnect={reconnect}>
+            {tab === "estante" ? (
+              <ShelfPage ready={ready} onSetup={() => setTab("ajustes")} />
+            ) : (
+              <StatsPage onSetup={() => setTab("ajustes")} />
+            )}
+          </SessionGate>
         )}
       </main>
 

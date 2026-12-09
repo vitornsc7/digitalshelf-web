@@ -392,6 +392,14 @@ select:disabled {
   }
 }
 
+@keyframes session-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    filter: blur(6px);
+  }
+}
+
 @keyframes tile-in {
   from {
     opacity: 0;

@@ -102,8 +102,8 @@ export default function StatsView({ comics }) {
           <div className={`${LABEL} mb-3`}>Estante</div>
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              ["Completas", stats.owned.all, "text-sky-300"],
-              ["Incompletas", stats.owned.partial, "text-sky-200/70"],
+              ["Completas", stats.owned.all, "text-olive-200"],
+              ["Incompletas", stats.owned.partial, "text-olive-400"],
               ["Não tenho", stats.owned.none, "text-olive-400"],
             ].map(([label, value, color]) => (
               <div key={label}>
@@ -116,7 +116,7 @@ export default function StatsView({ comics }) {
             {number(stats.volumesOwned)} de {number(stats.volumes)} volumes na estante
           </div>
           <div className="mt-2">
-            <Bar value={percent(stats.volumesOwned, stats.volumes)} className="bg-sky-400" />
+            <Bar value={percent(stats.volumesOwned, stats.volumes)} className="bg-olive-300" />
           </div>
         </div>
 
@@ -136,7 +136,7 @@ export default function StatsView({ comics }) {
                   {String(value).replace(".", ",")}
                 </span>
                 <div className="flex-1">
-                  <Bar value={(count / maxRating) * 100} className="bg-amber-400" />
+                  <Bar value={(count / maxRating) * 100} className="bg-olive-300" />
                 </div>
                 <span className="w-6 shrink-0 text-olive-400 tabular-nums">{count}</span>
               </div>

@@ -506,7 +506,7 @@ export default function ComicEditor({
 
       </fieldset>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-olive-300">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
         {onDelete &&

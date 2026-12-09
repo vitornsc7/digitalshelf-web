@@ -9,7 +9,7 @@ export default function ComicBadges({ comic }) {
     <div className="theme-dark flex gap-1">
       {comic.favorite && (
         <span className="rounded-full bg-black/70 p-1" aria-label="Favorito">
-          <PiHeartFill className="h-3.5 w-3.5 text-rose-400" />
+          <PiHeartFill className="h-3.5 w-3.5 text-olive-200" />
         </span>
       )}
       {owned !== "none" && (
@@ -18,9 +18,9 @@ export default function ComicBadges({ comic }) {
           aria-label={owned === "all" ? "Na estante" : "Estante incompleta"}
         >
           {owned === "all" ? (
-            <PiBooksFill className="h-3.5 w-3.5 text-sky-300" />
+            <PiBooksFill className="h-3.5 w-3.5 text-olive-200" />
           ) : (
-            <PiBooksDuotone className="h-3.5 w-3.5 text-sky-300/80" />
+            <PiBooksDuotone className="h-3.5 w-3.5 text-olive-300" />
           )}
         </span>
       )}
