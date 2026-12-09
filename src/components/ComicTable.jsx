@@ -46,15 +46,15 @@ export default function DesktopComicList({ entries, onOpen, onPatch, letterOf, i
               <button
                 type="button"
                 onClick={() => onOpen(entry)}
-                className="group/title flex min-w-0 cursor-pointer items-center gap-2 rounded-sm text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300"
+                className="group/title block min-w-0 cursor-pointer rounded-sm text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300"
               >
-                <span className="min-w-0">
-                  <span className="block truncate text-base text-olive-200 decoration-olive-300 underline-offset-4 transition-colors group-hover/title:text-white group-hover/title:underline group-focus-visible/title:text-white group-focus-visible/title:underline">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-base text-olive-200 decoration-olive-300 underline-offset-4 transition-colors group-hover/title:text-white group-hover/title:underline group-focus-visible/title:text-white group-focus-visible/title:underline">
                     {comic.title}
                   </span>
-                  <span className="block truncate text-sm text-olive-600">{comic.authors.join(", ") || "-"}</span>
+                  <PiArrowRight className="shrink-0 -translate-x-1 text-lg text-olive-300 opacity-0 transition-[opacity,translate] group-hover/title:translate-x-0 group-hover/title:opacity-100 group-focus-visible/title:translate-x-0 group-focus-visible/title:opacity-100" />
                 </span>
-                <PiArrowRight className="shrink-0 -translate-x-1 text-xl text-olive-300 opacity-0 transition-[opacity,translate] group-hover/title:translate-x-0 group-hover/title:opacity-100 group-focus-visible/title:translate-x-0 group-focus-visible/title:opacity-100" />
+                <span className="block truncate text-sm text-olive-600">{comic.authors.join(", ") || "-"}</span>
               </button>
 
               <span className="text-center text-base tabular-nums text-olive-500">{volumesText(comic)}</span>

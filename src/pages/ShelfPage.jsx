@@ -4,7 +4,6 @@ import {
   PiListBullets,
   PiMagnifyingGlass,
   PiPlus,
-  PiPlusBold,
   PiSquaresFour,
   PiX,
 } from "react-icons/pi";
@@ -221,8 +220,8 @@ export default function ShelfPage({ ready, onSetup }) {
           ) : (
             <>
               <p className="mb-5">Cadastre a primeira obra com capa, autores, nota e volumes.</p>
-              <Button className="px-4! font-semibold!" onClick={createComic} disabled={!ready}>
-                <PiPlusBold /> Nova obra
+              <Button onClick={createComic} disabled={!ready}>
+                <PiPlus /> Nova obra
               </Button>
             </>
           )}

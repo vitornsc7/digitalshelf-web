@@ -1,10 +1,14 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/*.{apk,json,svg,png,ico,txt}"]
+    "exclude": [
+      "/assets/*",
+      "/*.{apk,exe,json,svg,png,ico,txt}"
+    ]
   },
   "mimeTypes": {
-    ".apk": "application/vnd.android.package-archive"
+    ".apk": "application/vnd.android.package-archive",
+    ".exe": "application/vnd.microsoft.portable-executable"
   },
   "routes": [
     {
@@ -16,11 +20,28 @@
     },
     {
       "route": "/apk.json",
-      "headers": { "Cache-Control": "no-cache" }
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
+      "route": "/DigitalShelf.exe",
+      "headers": {
+        "Content-Disposition": "attachment; filename=\"DigitalShelf.exe\"",
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
+      "route": "/exe.json",
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
     },
     {
       "route": "/index.html",
-      "headers": { "Cache-Control": "no-cache" }
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
     }
   ]
 }

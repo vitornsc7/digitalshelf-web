@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "apk": "node scripts/copy-apk.js",
-    "fixture": "node scripts/make-fixture.js"
+    "fixture": "node scripts/make-fixture.js",
+    "exe": "node scripts/copy-exe.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

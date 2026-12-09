@@ -96,7 +96,7 @@ export function Spinner({ className = "" }) {
   );
 }
 
-export function Button({ variant = "primary", className = "", loading = false, disabled, children, ...props }) {
+export function Button({ variant = "primary", small = false, className = "", loading = false, disabled, children, ...props }) {
   const styles = {
     primary: "bg-olive-100 text-base-950 active:bg-white desktop:hover:bg-white",
     secondary:
@@ -111,7 +111,7 @@ export function Button({ variant = "primary", className = "", loading = false, d
       type="button"
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 desktop:h-8 desktop:px-4 ${loading ? "cursor-progress!" : "disabled:opacity-40"
+      className={`inline-flex ${small ? "h-9 px-4" : "h-11 px-5"} items-center justify-center gap-2 rounded-full text-sm outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 desktop:h-8 desktop:px-4 ${loading ? "cursor-progress!" : "disabled:opacity-40"
         } ${styles[variant]} ${className}`}
       {...props}
     >
@@ -125,7 +125,7 @@ export function EmptyState({ icon: Icon, title, children }) {
   return (
     <div className="flex flex-col items-center text-center px-8 py-16">
       {Icon && <Icon className="h-12 w-12 text-olive-600 mb-4 desktop:h-10 desktop:w-10 desktop:text-olive-700" />}
-      <h3 className="text-lg font-bold text-olive-100 mb-2 desktop:text-base desktop:font-semibold desktop:text-olive-200">{title}</h3>
+      <h3 className="mb-2 text-xl font-light text-olive-100 desktop:text-lg desktop:text-olive-200">{title}</h3>
       <div className="text-sm text-olive-300/80 max-w-sm desktop:text-olive-500">{children}</div>
     </div>
   );

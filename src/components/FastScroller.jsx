@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const TOP_OFFSET = 56;
 const MIN_THUMB = 36;
-const BUBBLE_SIZE = 64;
+const BUBBLE_SIZE = 56;
 const BUBBLE_MARGIN = 8;
 const HIDE_AFTER_MS = 1000;
 const MIN_SCROLL = 24;
@@ -140,8 +140,8 @@ export default function FastScroller() {
       {...handlers}
     >
       <div
-        className={`absolute right-0 transition-[opacity,width,background-color] duration-200 ${state.visible ? "opacity-100" : "opacity-0"
-          } ${state.active ? "w-1.5" : "w-1"} ${state.dragging ? "bg-olive-300/70" : state.active ? "bg-olive-400/55" : "bg-olive-400/35"
+        className={`absolute right-1 rounded-full transition-[opacity,width,background-color] duration-200 ${state.visible ? "opacity-100" : "opacity-0"
+          } ${state.active ? "w-1.5" : "w-1"} ${state.dragging ? "bg-olive-200" : state.active ? "bg-olive-400/60" : "bg-olive-500/40"
           }`}
         style={{
           height: state.thumb,
@@ -150,7 +150,7 @@ export default function FastScroller() {
       />
       {state.dragging && state.letter && (
         <span
-          className="absolute right-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-base-900/55 text-3xl font-semibold tracking-tight text-olive-50 shadow-2xl shadow-black/40 ring-1 ring-white/10 backdrop-blur-xl backdrop-saturate-150 animate-fade-in"
+          className="absolute right-7 flex size-14 items-center justify-center rounded-full bg-olive-900/85 text-2xl font-light text-olive-50 shadow-lg shadow-black/10 backdrop-blur-md animate-fade-in light:[box-shadow:0_1px_3px_rgb(70_60_40/0.06),0_10px_20px_-10px_rgb(70_60_40/0.14)]!"
           style={{
             top: `clamp(${BUBBLE_MARGIN}px, calc(${state.ratio} * (100% - ${state.thumb}px) + ${state.thumb / 2 - BUBBLE_SIZE / 2}px), calc(100% - ${BUBBLE_SIZE + BUBBLE_MARGIN}px))`,
           }}

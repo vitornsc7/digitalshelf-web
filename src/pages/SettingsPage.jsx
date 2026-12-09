@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import {
   PiCaretRight,
   PiCheckBold,
-  PiDownloadSimple,
   PiFolder,
   PiFolderOpen,
   PiSignIn,
   PiSignOut,
 } from "react-icons/pi";
 import { PageHeader, SectionTitle } from "../components/layout";
+import DownloadButton from "../components/DownloadButton";
 import { Button, Segmented, Spinner } from "../components/ui";
 import {
   chooseRoot,
@@ -21,7 +21,7 @@ import {
 import { updateSettings, useSettings } from "../lib/settings";
 import { clearShelf, refreshShelf } from "../lib/store";
 import { THEME_OPTIONS } from "../lib/theme";
-import { apkDetails, APK_URL, useApkInfo } from "../lib/apk";
+import { DOWNLOADS, downloadDetails, useDownloadInfo } from "../lib/downloads";
 
 const BOX = "rounded-lg bg-olive-900/40 p-4";
 const LINK = "text-olive-300 underline decoration-olive-600 underline-offset-2 hover:text-white";
@@ -210,34 +210,42 @@ function FolderSection() {
   );
 }
 
-function AndroidSection() {
-  const apk = useApkInfo();
+const APPS = {
+  android: {
+    title: "App Android",
+    description: "Leitor completo para celular e tablet, com a mesma estante. No Android, abra",
+    unavailable: "O APK ainda não foi publicado nesta página.",
+  },
+  pc: {
+    title: "App para Windows",
+    description: "A estante e o leitor no computador, usando uma pasta local. Um arquivo só, sem instalação. Para baixar em outro computador, abra",
+    unavailable: "O app para Windows ainda não foi publicado nesta página.",
+  },
+};
+
+function AppSection({ kind }) {
+  const info = useDownloadInfo(kind);
+  const app = APPS[kind];
+  const page = DOWNLOADS[kind].page;
 
   return (
     <div>
-      <SectionTitle>App Android</SectionTitle>
+      <SectionTitle>{app.title}</SectionTitle>
       <p className="mb-4 max-w-2xl text-sm text-olive-600">
-        Leitor completo para celular e tablet, com a mesma estante. No Android, abra{" "}
-        <a href="/download" className={LINK}>
-          {window.location.host}/download
-        </a>{" "}
-        para baixar e instalar.
+        {app.description}{" "}
+        <a href={page} className={LINK}>
+          {window.location.host}
+          {page}
+        </a>
+        .
       </p>
 
       <div className="flex flex-wrap items-center gap-3">
-        {apk ? (
-          <a href={APK_URL} download="DigitalShelf.apk" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-olive-100 px-5 text-sm text-base-950 outline-none transition-colors hover:bg-white desktop:h-8 desktop:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300">
-            <PiDownloadSimple className="text-base" /> Baixar o app
-          </a>
+        <DownloadButton kind={kind} info={info} />
+        {info ? (
+          <span className="text-sm text-olive-600">{downloadDetails(info)}</span>
         ) : (
-          <span aria-disabled="true" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-olive-100 px-5 text-sm text-base-950 outline-none transition-colors hover:bg-white desktop:h-8 desktop:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 pointer-events-none opacity-40">
-            <PiDownloadSimple className="text-base" /> Baixar o app
-          </span>
-        )}
-        {apk ? (
-          <span className="text-sm text-olive-600">{apkDetails(apk)}</span>
-        ) : (
-          apk === null && <span className="text-sm text-olive-600">O APK ainda não foi publicado nesta página.</span>
+          info === null && <span className="text-sm text-olive-600">{app.unavailable}</span>
         )}
       </div>
     </div>
@@ -269,7 +277,8 @@ export default function SettingsPage({ onError }) {
       <section className="flex flex-col gap-12 desktop:gap-14">
         <AccountSection onError={onError} />
         <FolderSection />
-        <AndroidSection />
+        <AppSection kind="android" />
+        <AppSection kind="pc" />
         <AppearanceSection />
       </section>
       <p className="mt-16 text-center text-xs text-olive-700">

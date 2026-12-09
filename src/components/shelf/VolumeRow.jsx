@@ -133,11 +133,11 @@ export default function VolumeRow({
 
       {open && (
         <div className="mt-3 flex flex-wrap items-center gap-2 sm:pl-14">
-          <Button variant="secondary" onClick={onPickCover} disabled={processingCover}>
+          <Button small variant="secondary" onClick={onPickCover} disabled={processingCover}>
             <PiImageBold /> {coverSrc ? "Trocar capa" : "Escolher capa"}
           </Button>
           {onRemoveCover && !processingCover && (
-            <Button variant="ghost" onClick={onRemoveCover}>
+            <Button small variant="ghost" onClick={onRemoveCover}>
               <PiXBold /> Tirar capa
             </Button>
           )}
@@ -160,7 +160,7 @@ export default function VolumeRow({
           >
             <PiArrowDownBold />
           </button>
-          <Button variant="danger" onClick={onRemove}>
+          <Button small variant="danger" onClick={onRemove}>
             <PiTrashBold /> Tirar volume
           </Button>
         </div>

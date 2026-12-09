@@ -28,6 +28,8 @@ const tabFromPath = () => {
   return TABS.some(([tab]) => tab === id) ? id : "estante";
 };
 
+const SHELF_MAX_AGE = 60_000;
+
 function subscribeLocation(listener) {
   window.addEventListener("popstate", listener);
   return () => window.removeEventListener("popstate", listener);
@@ -136,8 +138,13 @@ export default function App() {
         setBooting(false);
         refreshShelf();
       });
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshShelf({ maxAge: SHELF_MAX_AGE });
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 
@@ -147,7 +154,7 @@ export default function App() {
 
   return (
     <>
-      <Navbar tab={tab} onTab={setTab} loading={loading} onRefresh={ready ? refreshShelf : null} />
+      <Navbar tab={tab} onTab={setTab} loading={loading} onRefresh={ready ? () => refreshShelf() : null} />
 
       <main className="mx-auto max-w-5xl px-4 pt-6 pb-[calc(var(--safe-bottom)+6rem)] sm:px-6 md:py-10">
         {expired && (

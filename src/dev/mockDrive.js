@@ -87,7 +87,11 @@ export async function fetchShelfCover(cover) {
   return blob;
 }
 
-export const drive = { readShelf, saveComic, deleteComic, uploadCover, uploadItemCover, fetchShelfCover };
+export async function readShelfIfChanged() {
+  return { shelf: await readShelf(), eTag: null };
+}
+
+export const drive = { readShelf, readShelfIfChanged, saveComic, deleteComic, uploadCover, uploadItemCover, fetchShelfCover };
 
 export function resetMockShelf() {
   localStorage.removeItem(STORAGE_KEY);

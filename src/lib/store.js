@@ -9,8 +9,11 @@ const COVER_CACHE = "digitalshelf-web-covers";
 
 const cached = readJson(CACHE_KEY);
 
+const cacheValid = Boolean(cached?.rootId && cached.rootId === onedrive.getOneDrive().root?.id);
+let shelfTag = cacheValid ? cached.eTag || null : null;
+
 let store = {
-  shelf: cached?.rootId && cached.rootId === onedrive.getOneDrive().root?.id ? cached.shelf : null,
+  shelf: cacheValid ? cached.shelf : null,
   loading: false,
   error: "",
 };
@@ -31,10 +34,11 @@ export function useShelf() {
   );
 }
 
-function setShelf(shelf) {
+function setShelf(shelf, eTag = null) {
   const rootId = onedrive.getOneDrive().root?.id || null;
+  shelfTag = eTag;
   update({ shelf, error: "" });
-  writeJson(CACHE_KEY, shelf ? { rootId, shelf } : null);
+  writeJson(CACHE_KEY, shelf ? { rootId, shelf, eTag } : null);
 }
 
 export function clearShelf() {
@@ -42,15 +46,24 @@ export function clearShelf() {
 }
 
 let refreshing = null;
+let lastRefresh = 0;
 
-export function refreshShelf() {
+export function refreshShelf({ maxAge = 0 } = {}) {
   if (refreshing) return refreshing;
   if (!onedrive.isConnected() || !onedrive.getOneDrive().root) return Promise.resolve();
+  if (maxAge && Date.now() - lastRefresh < maxAge) return Promise.resolve();
 
   update({ loading: true, error: "" });
   refreshing = drive
-    .readShelf()
-    .then(setShelf, (error) => update({ error: error.message }))
+    .readShelfIfChanged(store.shelf ? shelfTag : null)
+    .then(
+      ({ shelf, eTag }) => {
+        lastRefresh = Date.now();
+        if (shelf) setShelf(shelf, eTag);
+        else if (store.error) update({ error: "" });
+      },
+      (error) => update({ error: error.message }),
+    )
     .finally(() => {
       refreshing = null;
       update({ loading: false });

@@ -321,7 +321,7 @@ export default function ComicEditor({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 desktop:gap-x-1">
           <div className="flex items-center">
             <StarRating
               value={draft.rating}
@@ -405,7 +405,7 @@ export default function ComicEditor({
               Volumes ({items.length})
             </h3>
             {items.length > 1 && (
-              <Button
+              <Button small
                 variant="ghost"
                 onClick={() => set({ items: [...items].sort((a, b) => collator.compare(a.title, b.title)) })}
               >
@@ -439,10 +439,10 @@ export default function ComicEditor({
               className="mb-3 flex flex-wrap items-center gap-3 rounded-lg bg-olive-900/40 px-4 py-3 animate-fade-in"
             >
               <div className="flex items-center gap-1.5">
-                <Button
+                <Button small
                   variant="secondary"
                   aria-label="Menos um"
-                  className="w-11 px-0! desktop:w-8"
+                  className="w-9 px-0! desktop:w-8"
                   disabled={(Number(volumeCount) || 0) <= 1}
                   onClick={() => changeVolumeCount((Number(volumeCount) || 1) - 1)}
                 >
@@ -456,10 +456,10 @@ export default function ComicEditor({
                   onBlur={() => !volumeCount && setVolumeCount(1)}
                   className={`${INPUT} w-14! text-center`}
                 />
-                <Button
+                <Button small
                   variant="secondary"
                   aria-label="Mais um"
-                  className="w-11 px-0! desktop:w-8"
+                  className="w-9 px-0! desktop:w-8"
                   disabled={(Number(volumeCount) || 0) >= MAX_NEW_VOLUMES}
                   onClick={() => changeVolumeCount((Number(volumeCount) || 0) + 1)}
                 >
@@ -474,10 +474,10 @@ export default function ComicEditor({
               </span>
 
               <div className="ml-auto flex gap-2">
-                <Button variant="ghost" onClick={() => setAddingVolumes(false)}>
+                <Button small variant="ghost" onClick={() => setAddingVolumes(false)}>
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={!Number(volumeCount)}>
+                <Button small type="submit" disabled={!Number(volumeCount)}>
                   Adicionar
                 </Button>
               </div>
@@ -508,32 +508,32 @@ export default function ComicEditor({
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-olive-900 pt-6">
+      <div className="flex flex-wrap items-center gap-2">
         {onDelete &&
           !draft.isNew &&
           (confirmDelete ? (
             <>
               <span className="text-sm text-olive-300">Apagar da estante?</span>
-              <Button variant="danger" disabled={saving} onClick={onDelete}>
+              <Button small variant="danger" disabled={saving} onClick={onDelete}>
                 Apagar
               </Button>
-              <Button variant="ghost" disabled={saving} onClick={() => setConfirmDelete(false)}>
+              <Button small variant="ghost" disabled={saving} onClick={() => setConfirmDelete(false)}>
                 Não
               </Button>
             </>
           ) : (
-            <Button variant="ghost" className="-ml-3 desktop:ml-0" disabled={saving} onClick={() => setConfirmDelete(true)}>
+            <Button small variant="ghost" className="-ml-3 desktop:ml-0" disabled={saving} onClick={() => setConfirmDelete(true)}>
               <PiTrashBold /> Apagar
             </Button>
           ))}
         <div className="flex-1" />
-        <Button variant="secondary" onClick={onCancel} disabled={saving}>
+        <Button small variant="secondary" onClick={onCancel} disabled={saving}>
           Cancelar
         </Button>
         {busyImages && !saving && (
           <span className="text-sm text-olive-500">Processando imagens…</span>
         )}
-        <Button onClick={handleSave} loading={saving} disabled={busyImages}>
+        <Button small onClick={handleSave} loading={saving} disabled={busyImages}>
           {saving ? "Salvando" : "Salvar"}
         </Button>
       </div>

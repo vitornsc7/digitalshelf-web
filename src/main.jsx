@@ -12,7 +12,9 @@ import "./web.css";
 const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
 const page =
   path === "download" ? (
-    <DownloadPage />
+    <DownloadPage platform="android" />
+  ) : path === "download/pc" ? (
+    <DownloadPage platform="pc" />
   ) : path === "privacidade" ? (
     <PrivacyPage />
   ) : path === "landing" ? (

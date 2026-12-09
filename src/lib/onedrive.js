@@ -379,6 +379,27 @@ export async function uploadItemCover(comicId, itemId, blob) {
   });
 }
 
+export async function readShelfIfChanged(knownTag) {
+  const root = state.root;
+  if (!root) throw new Error("Escolha a pasta das obras no OneDrive.");
+
+  if (knownTag) {
+    try {
+      const meta = await graphJson(`${itemPath(root.id, ".digitalshelf/estante.json")}?$select=id,eTag`);
+      if (meta.eTag === knownTag) return { shelf: null, eTag: knownTag };
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+  }
+
+  const { shelf, eTag } = await readShelfWithTag(root.id);
+  if (shelf?.libraryId) {
+    if (root.libraryId !== shelf.libraryId) setState({ root: { ...root, libraryId: shelf.libraryId } });
+    return { shelf, eTag };
+  }
+  return { shelf: await readShelf(), eTag: null };
+}
+
 export async function fetchShelfCover(cover) {
   const response = await graph(`${itemPath(state.root.id, `.digitalshelf/${cover}`)}/content`);
   if (!response.ok) throw new Error("Capa indisponível.");
