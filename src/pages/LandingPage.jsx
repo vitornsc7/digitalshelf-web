@@ -8,7 +8,7 @@ import { comicSubtitle, isComicRead } from "../lib/shelf";
 const LINK = "text-olive-300 underline decoration-olive-600 underline-offset-2 hover:text-white";
 
 const TREE = `OneDrive/
-└── Mangás/
+└── Obras/
     ├── Crônicas do Farol/
     │   ├── Volume 01.cbz
     │   └── Volume 02.cbz
@@ -39,7 +39,7 @@ export default function LandingPage() {
       <div className="py-10">
         <h1 className="mb-4 text-2xl font-bold text-white sm:text-3xl">DigitalShelf</h1>
         <p className="text-sm leading-relaxed text-olive-400 sm:text-base">
-          Um app para organizar livros, mangás e quadrinhos. Você cadastra as obras, marca o que leu e o que tem na
+          Um app para organizar a estante. Você cadastra as obras, marca o que leu e o que tem na
           estante física, e lê os arquivos digitais no celular. A estante fica salva numa pasta do seu OneDrive.
         </p>
       </div>

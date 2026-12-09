@@ -7,7 +7,7 @@ const PLATFORMS = {
   android: {
     icon: PiAndroidLogo,
     title: "DigitalShelf para Android",
-    description: "Leitor de livros e mangás para celular e tablet, com a estante sincronizada pelo OneDrive.",
+    description: "Leitor de livros e quadrinhos para celular e tablet, com a estante sincronizada pelo OneDrive.",
     unavailable: "O app para Android ainda não está disponível para download.",
     steps: [
       "Toque em Baixar o app e aguarde o download terminar.",
@@ -19,13 +19,13 @@ const PLATFORMS = {
   pc: {
     icon: PiWindowsLogo,
     title: "DigitalShelf para Windows",
-    description: "A estante e o leitor no computador, usando a pasta dos seus livros e mangás. Um arquivo só, sem instalação.",
+    description: "A estante e o leitor no computador, usando a pasta das suas obras. Um arquivo só, sem instalação.",
     unavailable: "O app para Windows ainda não está disponível para download.",
     steps: [
       "Clique em Baixar o app e aguarde o download terminar.",
       "Abra o DigitalShelf.exe. Não precisa instalar: o app abre direto.",
       "Se o Windows mostrar “O Windows protegeu o computador”, clique em Mais informações e depois em Executar assim mesmo.",
-      "Na primeira vez, escolha a pasta onde ficam seus livros e mangás.",
+      "Na primeira vez, escolha a pasta onde ficam suas obras.",
     ],
     other: { kind: "android", label: "Tem Android? Baixar para o celular" },
   },
