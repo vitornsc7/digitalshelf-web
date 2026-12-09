@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import {
+  PiAndroidLogo,
   PiCaretRight,
   PiCheckBold,
   PiFolder,
   PiFolderOpen,
   PiSignIn,
   PiSignOut,
+  PiWindowsLogo,
 } from "react-icons/pi";
 import { PageHeader, SectionTitle } from "../components/layout";
 import DownloadButton from "../components/DownloadButton";
@@ -212,41 +214,56 @@ function FolderSection() {
 
 const APPS = {
   android: {
-    title: "App Android",
-    description: "Leitor completo para celular e tablet, com a mesma estante. No Android, abra",
-    unavailable: "O APK ainda não foi publicado nesta página.",
+    icon: PiAndroidLogo,
+    title: "Android",
+    description: "Organize sua estante e leia seus arquivos no leitor do App. Para celular e tablet.",
+    unavailable: "Ainda não publicado.",
   },
   pc: {
-    title: "App para Windows",
-    description: "A estante e o leitor no computador, usando uma pasta local. Um arquivo só, sem instalação. Para baixar em outro computador, abra",
-    unavailable: "O app para Windows ainda não foi publicado nesta página.",
+    icon: PiWindowsLogo,
+    title: "Windows",
+    description:
+      "Organize sua estante pelo App de computador. Não há integração direta com o OneDrive, mas com suporte a pastas sincronizadas no próprio dispositivo é possível continuar utilizando.",
+    unavailable: "Ainda não publicado.",
   },
 };
 
-function AppSection({ kind }) {
+function AppCard({ kind }) {
   const info = useDownloadInfo(kind);
   const app = APPS[kind];
-  const page = DOWNLOADS[kind].page;
+  const Icon = app.icon;
 
   return (
-    <div>
-      <SectionTitle>{app.title}</SectionTitle>
-      <p className="mb-4 max-w-2xl text-sm text-olive-600">
-        {app.description}{" "}
-        <a href={page} className={LINK}>
-          {window.location.host}
-          {page}
-        </a>
-        .
-      </p>
+    <div className="flex flex-col rounded-xl">
+      <div className="mb-3 flex items-center gap-3">
+        <Icon className="text-2xl text-olive-400" />
+        <h3 className="text-base text-olive-100">{app.title}</h3>
+      </div>
+      <p className="mb-6 flex-1 text-sm text-olive-500">{app.description}</p>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <DownloadButton kind={kind} info={info} />
-        {info ? (
-          <span className="text-sm text-olive-600">{downloadDetails(info)}</span>
-        ) : (
-          info === null && <span className="text-sm text-olive-600">{app.unavailable}</span>
-        )}
+        <span className="text-sm text-olive-600">{info ? downloadDetails(info) : info === null ? app.unavailable : ""}</span>
+      </div>
+      <a
+        href={DOWNLOADS[kind].page}
+        className="mt-4 inline-flex items-center gap-1 self-start text-sm text-olive-500 transition-colors hover:text-olive-100"
+      >
+        {window.location.host}
+        {DOWNLOADS[kind].page}
+        <PiCaretRight className="text-xs" />
+      </a>
+    </div>
+  );
+}
+
+function AppsSection() {
+  return (
+    <div>
+      <SectionTitle>Apps</SectionTitle>
+      <div className="grid gap-6 mt-4 desktop:grid-cols-2">
+        <AppCard kind="android" />
+        <AppCard kind="pc" />
       </div>
     </div>
   );
@@ -277,8 +294,7 @@ export default function SettingsPage({ onError }) {
       <section className="flex flex-col gap-12 desktop:gap-14">
         <AccountSection onError={onError} />
         <FolderSection />
-        <AppSection kind="android" />
-        <AppSection kind="pc" />
+        <AppsSection />
         <AppearanceSection />
       </section>
       <p className="mt-16 text-center text-xs text-olive-700">
