@@ -23,7 +23,7 @@ const PLATFORMS = {
     unavailable: "O app para Windows ainda não está disponível para download.",
     steps: [
       "Clique em Baixar o app e aguarde o download terminar.",
-      "Abra o DigitalShelf.exe. Não precisa instalar: o app abre direto.",
+      "Abra o arquivo DigitalShelf.exe.",
       "Se o Windows mostrar “O Windows protegeu o computador”, clique em Mais informações e depois em Executar assim mesmo.",
       "Na primeira vez, escolha a pasta onde ficam suas obras.",
     ],
