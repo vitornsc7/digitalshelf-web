@@ -71,25 +71,59 @@ export function refreshShelf({ maxAge = 0 } = {}) {
   return refreshing;
 }
 
-export async function saveComic(comic, pendingCover, itemCovers = {}) {
+const COVER_KEY = "__cover__";
+const UPLOADS_AT_ONCE = 3;
+
+const safeName = (value, size) => value.replace(/[^\w-]/g, "").slice(0, size);
+
+async function uploadCovers(saved, pendingCover, itemCovers, onProgress) {
+  const stamp = Date.now().toString(36);
+  const jobs = [];
+  const items = {};
+
+  if (pendingCover?.type === "file") {
+    jobs.push({ key: COVER_KEY, name: `${safeName(saved.id, 64)}-${stamp}.jpg`, blob: pendingCover.data });
+  }
+  for (const [itemId, change] of Object.entries(itemCovers || {})) {
+    if (!saved.items.some((item) => item.id === itemId)) continue;
+    if (change.type === "file") {
+      jobs.push({ key: itemId, itemId, name: `${safeName(saved.id, 12)}-${safeName(itemId, 12)}-${stamp}.jpg`, blob: change.data });
+    } else {
+      items[itemId] = null;
+    }
+  }
+  if (!jobs.length && !Object.keys(items).length) return null;
+
+  for (const job of jobs) onProgress?.(job.key, "waiting");
+
+  let cover;
+  let next = 0;
+  const worker = async () => {
+    while (next < jobs.length) {
+      const job = jobs[next++];
+      onProgress?.(job.key, "uploading");
+      const path = await drive.uploadImage(job.name, job.blob);
+      if (job.itemId) items[job.itemId] = path;
+      else cover = path;
+      onProgress?.(job.key, "done");
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(UPLOADS_AT_ONCE, jobs.length) }, worker));
+
+  return drive.applyCovers(saved.id, { cover, items });
+}
+
+export async function saveComic(comic, pendingCover, itemCovers = {}, { onProgress } = {}) {
   const payload = { ...comic, removeCover: pendingCover?.type === "remove" };
   delete payload.isNew;
 
-  let { result: saved, shelf } = await drive.saveComic(payload);
+  const { result: saved, shelf } = await drive.saveComic(payload);
   setShelf(shelf);
 
-  if (pendingCover?.type === "file") {
-    ({ shelf } = await drive.uploadCover(saved.id, pendingCover.data));
-    setShelf(shelf);
-  }
-
-  for (const [itemId, change] of Object.entries(itemCovers || {})) {
-    if (!saved.items.some((item) => item.id === itemId)) continue;
-    ({ shelf } = await drive.uploadItemCover(saved.id, itemId, change.type === "file" ? change.data : null));
-    setShelf(shelf);
-  }
-
-  return shelf.comics.find((item) => item.id === saved.id) || saved;
+  const updated = await uploadCovers(saved, pendingCover, itemCovers, onProgress);
+  if (!updated) return saved;
+  setShelf(updated.shelf);
+  return updated.result;
 }
 
 export async function quickUpdateComic(comic, changes) {

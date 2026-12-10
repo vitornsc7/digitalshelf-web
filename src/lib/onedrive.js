@@ -176,6 +176,11 @@ async function finishRedirect() {
   setState({ sessionStartedAt: Date.now(), renewTriedAt: null });
   writeSession(SILENT_KEY, null);
 
+  if (!pending.silent && !state.root) {
+    window.history.replaceState(null, "", "/ajustes");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }
+
   const me = await graphJson("/me?$select=displayName,userPrincipalName").catch(() => null);
   if (me) setState({ account: { name: me.displayName || "", email: me.userPrincipalName || "" } });
 }
@@ -367,7 +372,7 @@ export function deleteComic(comicId) {
   });
 }
 
-async function putCover(name, blob) {
+export async function uploadImage(name, blob) {
   const response = await graph(`${itemPath(state.root.id, `.digitalshelf/capas/${name}`)}/content`, {
     method: "PUT",
     headers: { "Content-Type": "image/jpeg" },
@@ -377,30 +382,14 @@ async function putCover(name, blob) {
   return `capas/${name}`;
 }
 
-const safeName = (value, size = 64) => value.replace(/[^\w-]/g, "").slice(0, size);
-
-export async function uploadCover(comicId, blob) {
-  const cover = await putCover(`${safeName(comicId)}-${Date.now().toString(36)}.jpg`, blob);
-
-  return updateShelf((shelf) => {
-    const comic = shelf.comics.find((item) => item.id === comicId);
-    if (!comic) throw new Error("Obra não encontrada.");
-    comic.cover = cover;
-    comic.updatedAt = Date.now();
-    return comic;
-  });
-}
-
-export async function uploadItemCover(comicId, itemId, blob) {
-  const cover = blob
-    ? await putCover(`${safeName(comicId, 12)}-${safeName(itemId, 12)}-${Date.now().toString(36)}.jpg`, blob)
-    : null;
-
+export function applyCovers(comicId, { cover, items = {} }) {
   return updateShelf((shelf) => {
     const comic = shelf.comics.find((entry) => entry.id === comicId);
-    const item = comic?.items.find((entry) => entry.id === itemId);
-    if (!item) throw new Error("Volume não encontrado.");
-    item.cover = cover;
+    if (!comic) throw new Error("Obra não encontrada.");
+    if (cover !== undefined) comic.cover = cover;
+    for (const item of comic.items) {
+      if (item.id in items) item.cover = items[item.id];
+    }
     comic.updatedAt = Date.now();
     return comic;
   });

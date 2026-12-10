@@ -20,7 +20,7 @@ import BookCover from "../BookCover";
 import StarRating from "../StarRating";
 import { Button } from "../ui";
 import AutocompleteInput from "./AutocompleteInput";
-import ImageProcessing from "./ImageProcessing";
+import ImageProcessing, { UPLOAD_IMAGE, UPLOAD_PENDING, UploadSpinner } from "./ImageProcessing";
 import PagesInput from "./PagesInput";
 import { INPUT } from "./styles";
 import VolumeRow from "./VolumeRow";
@@ -104,6 +104,7 @@ export default function ComicEditor({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
   const [processing, setProcessing] = useState(() => new Set());
+  const [uploads, setUploads] = useState({});
   const busyImages = processing.size > 0;
 
   const onSavingChangeRef = useRef(onSavingChange);
@@ -227,12 +228,14 @@ export default function ComicEditor({
           owned: hasItems ? ownedCount === items.length : Boolean(draft.owned),
         },
         pendingCover,
+        onCoverProgress: (key, status) => setUploads((current) => ({ ...current, [key]: status })),
         itemCovers: Object.fromEntries(
           Object.entries(itemCovers).filter(([id]) => items.some((item) => item.id === id)),
         ),
       });
     } catch (saveError) {
       setError(saveError.message || "Não foi possível salvar.");
+      setUploads({});
       setSaving(false);
     }
   }
@@ -252,7 +255,10 @@ export default function ComicEditor({
               className="group relative block w-full"
               onClick={pickFile}
             >
-              <BookCover title={draft.title || "Sem título"} coverUrl={previewCover} />
+              <div className={`${UPLOAD_IMAGE} ${uploads[COVER_KEY] && uploads[COVER_KEY] !== "done" ? UPLOAD_PENDING : ""}`}>
+                <BookCover title={draft.title || "Sem título"} coverUrl={previewCover} />
+              </div>
+              {uploads[COVER_KEY] === "uploading" && <UploadSpinner className="rounded-lg text-2xl" />}
               {processing.has(COVER_KEY) && <ImageProcessing className="rounded-lg text-3xl" />}
               <span className="pointer-events-none absolute inset-0 hidden items-center justify-center rounded-lg bg-black/0 text-xs text-snow opacity-0 transition-all desktop:flex desktop:group-hover:bg-black/50 desktop:group-hover:opacity-100">
                 Alterar capa
@@ -493,6 +499,7 @@ export default function ComicEditor({
                 count={items.length}
                 coverSrc={itemCoverPreview(item)}
                 processingCover={processing.has(item.id)}
+                uploadState={uploads[item.id]}
                 onPickCover={() => pickItemCover(item)}
                 onRemoveCover={itemCoverPreview(item) ? () => removeItemCover(item) : undefined}
                 titlePlaceholder={HINTS.volume}

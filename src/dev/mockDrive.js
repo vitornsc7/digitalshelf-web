@@ -68,20 +68,19 @@ function storeCover(blob) {
   return name;
 }
 
-export async function uploadCover(comicId, blob) {
+export async function uploadImage(name, blob) {
   await wait();
-  const comic = shelf.comics.find((item) => item.id === comicId);
-  if (!comic) throw new Error("Obra não encontrada.");
-  comic.cover = storeCover(blob);
-  return { result: clone(comic), shelf: commit() };
+  return storeCover(blob);
 }
 
-export async function uploadItemCover(comicId, itemId, blob) {
+export async function applyCovers(comicId, { cover, items = {} }) {
   await wait();
   const comic = shelf.comics.find((entry) => entry.id === comicId);
-  const item = comic?.items.find((entry) => entry.id === itemId);
-  if (!item) throw new Error("Volume não encontrado.");
-  item.cover = blob ? storeCover(blob) : null;
+  if (!comic) throw new Error("Obra não encontrada.");
+  if (cover !== undefined) comic.cover = cover;
+  for (const item of comic.items) {
+    if (item.id in items) item.cover = items[item.id];
+  }
   return { result: clone(comic), shelf: commit() };
 }
 
@@ -95,7 +94,7 @@ export async function readShelfIfChanged() {
   return { shelf: await readShelf(), eTag: null };
 }
 
-export const drive = { readShelf, readShelfIfChanged, saveComic, deleteComic, uploadCover, uploadItemCover, fetchShelfCover };
+export const drive = { readShelf, readShelfIfChanged, saveComic, deleteComic, uploadImage, applyCovers, fetchShelfCover };
 
 export function resetMockShelf() {
   localStorage.removeItem(STORAGE_KEY);

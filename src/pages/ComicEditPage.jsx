@@ -99,8 +99,8 @@ export default function ComicEditPage({ comic, onClose }) {
         coverSrc={coverUrls[COVER_KEY] || null}
         volumeCoverSrc={(item) => coverUrls[item.id] || null}
         onPickCoverFile={pickCoverFile}
-        onSave={async ({ comic: data, pendingCover, itemCovers }) => {
-          await saveComic(data, pendingCover, itemCovers);
+        onSave={async ({ comic: data, pendingCover, itemCovers, onCoverProgress }) => {
+          await saveComic(data, pendingCover, itemCovers, { onProgress: onCoverProgress });
           onClose();
         }}
         onDelete={

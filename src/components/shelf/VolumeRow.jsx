@@ -12,7 +12,7 @@ import {
   PiXBold,
 } from "react-icons/pi";
 import { Button } from "../ui";
-import ImageProcessing from "./ImageProcessing";
+import ImageProcessing, { UPLOAD_IMAGE, UPLOAD_PENDING, UploadSpinner } from "./ImageProcessing";
 import PagesInput from "./PagesInput";
 
 const ICON =
@@ -58,6 +58,7 @@ export default function VolumeRow({
   count,
   coverSrc,
   processingCover = false,
+  uploadState,
   onPickCover,
   onRemoveCover,
   onChange,
@@ -80,10 +81,15 @@ export default function VolumeRow({
           className="relative aspect-[2/3] shrink-0 overflow-hidden rounded-md bg-olive-900/60 text-olive-700 transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 active:text-olive-300 desktop:hover:text-olive-300"
         >
           {coverSrc ? (
-            <img src={coverSrc} alt="" className="h-full w-full object-cover" />
+            <img
+              src={coverSrc}
+              alt=""
+              className={`h-full w-full object-cover ${UPLOAD_IMAGE} ${uploadState && uploadState !== "done" ? UPLOAD_PENDING : ""}`}
+            />
           ) : (
             <PiImageBold className="absolute inset-0 m-auto text-lg" />
           )}
+          {uploadState === "uploading" && <UploadSpinner className="text-base" />}
           {processingCover && <ImageProcessing className="text-base" />}
         </button>
 
