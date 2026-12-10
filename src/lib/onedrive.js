@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { collator } from "./formats";
-import { normalizeComic, rememberSuggestions } from "./shelf";
+import { normalizeComic, recordActivity, rememberSuggestions } from "./shelf";
 import { readJson, writeJson } from "./storage";
 import { MOCK, MOCK_STATE } from "virtual:mock-drive";
 
@@ -361,6 +361,7 @@ export function saveComic(input) {
     if (index >= 0) shelf.comics[index] = comic;
     else shelf.comics.push(comic);
     rememberSuggestions(shelf, comic);
+    recordActivity(shelf, previous, comic);
     return comic;
   });
 }

@@ -323,3 +323,70 @@ export function computeStats(comics) {
   stats.averageRating = stats.rated ? stats.ratingSum / stats.rated : null;
   return stats;
 }
+
+export const ACTIVITY_LIMIT = 1000;
+const ACTIVITY_MERGE_MS = 2 * 60 * 1000;
+const ACTIVITY_VOLUMES = 50;
+
+function flagActivity(previous, comic, field) {
+  if (!comic.items.length) {
+    const before = Boolean(previous?.[field]);
+    const after = Boolean(comic[field]);
+    return before === after ? [] : [{ type: field, value: after, previous: before }];
+  }
+
+  const before = new Map((previous?.items || []).map((item) => [item.id, Boolean(item[field])]));
+  const changed = comic.items.filter((item) => Boolean(before.get(item.id)) !== Boolean(item[field]));
+  return [true, false]
+    .map((value) => changed.filter((item) => Boolean(item[field]) === value))
+    .filter((group) => group.length)
+    .map((group) => ({
+      type: field,
+      value: Boolean(group[0][field]),
+      previous: !group[0][field],
+      count: group.length,
+      total: comic.items.length,
+      volumes: group.slice(0, ACTIVITY_VOLUMES).map((item) => item.title),
+    }));
+}
+
+export function comicActivity(previous, comic) {
+  const changes = [];
+  if (Boolean(previous?.favorite) !== Boolean(comic.favorite)) {
+    changes.push({ type: "favorite", value: Boolean(comic.favorite), previous: Boolean(previous?.favorite) });
+  }
+  if ((previous?.rating || 0) !== (comic.rating || 0)) {
+    changes.push({ type: "rating", value: comic.rating || 0, previous: previous?.rating || 0 });
+  }
+  changes.push(...flagActivity(previous, comic, "read"), ...flagActivity(previous, comic, "owned"));
+  return changes;
+}
+
+export function recordActivity(shelf, previous, comic, now = Date.now()) {
+  const changes = comicActivity(previous, comic);
+  if (!changes.length) return;
+
+  const activity = Array.isArray(shelf.activity) ? [...shelf.activity] : [];
+  for (const change of changes) {
+    const entry = { id: crypto.randomUUID(), at: now, comicId: comic.id, title: comic.title, ...change };
+    if (!change.volumes) {
+      const index = activity.findLastIndex(
+        (other) => other.comicId === comic.id && other.type === change.type && !other.volumes && now - other.at < ACTIVITY_MERGE_MS,
+      );
+      if (index >= 0) {
+        const first = activity[index];
+        activity.splice(index, 1);
+        if (first.previous === change.value) continue;
+        entry.previous = first.previous;
+      }
+    }
+    activity.push(entry);
+  }
+  shelf.activity = activity.slice(-ACTIVITY_LIMIT);
+}
+
+export function collectActivity(shelves) {
+  return shelves
+    .flatMap((shelf) => (Array.isArray(shelf?.activity) ? shelf.activity : []))
+    .sort((a, b) => b.at - a.at);
+}

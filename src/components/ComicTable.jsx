@@ -1,7 +1,7 @@
 import { PiArrowRight, PiHeart, PiHeartFill } from "react-icons/pi";
-import StarRating from "../components/StarRating";
+import StarRating from "./StarRating";
 import { volumesRead } from "../lib/shelf";
-import { OFF, ON, owned, read } from "../components/shelf/comicState";
+import { OFF, ON, owned, read } from "./shelf/comicState";
 
 const COLUMNS = "grid grid-cols-[minmax(0,1fr)_5rem_9rem_4.5rem_4.5rem] items-center gap-x-4 px-4";
 
@@ -21,7 +21,7 @@ function StateIcon({ state }) {
   );
 }
 
-export default function DesktopComicList({ entries, onOpen, onPatch, letterOf, itemRef, enterDelay }) {
+export default function DesktopComicList({ entries, onOpen, letterOf, itemRef, enterDelay }) {
   return (
     <div>
       <div className={`${COLUMNS} pb-3 text-sm text-olive-600`} aria-hidden>
@@ -60,22 +60,10 @@ export default function DesktopComicList({ entries, onOpen, onPatch, letterOf, i
               <span className="text-center text-base tabular-nums text-olive-500">{volumesText(comic)}</span>
 
               <span className="flex items-center gap-3">
-                <StarRating
-                  value={comic.rating}
-                  onChange={(rating) => onPatch(entry, { rating })}
-                  size="text-xl"
-                  onClass="text-olive-300"
-                  offClass="text-olive-700"
-                />
-                <button
-                  type="button"
-                  aria-label={comic.favorite ? "Tirar dos favoritos" : "Marcar como favorito"}
-                  aria-pressed={comic.favorite}
-                  onClick={() => onPatch(entry, { favorite: !comic.favorite })}
-                  className={`text-xl outline-none transition-transform active:scale-90 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300 ${comic.favorite ? ON : OFF}`}
-                >
+                <StarRating value={comic.rating} size="text-xl" onClass="text-olive-300" offClass="text-olive-700" />
+                <span className={`text-xl ${comic.favorite ? ON : OFF}`} aria-label={comic.favorite ? "Favorito" : undefined}>
                   {comic.favorite ? <PiHeartFill /> : <PiHeart />}
-                </button>
+                </span>
               </span>
 
               <StateIcon state={owned(comic)} />

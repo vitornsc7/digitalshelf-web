@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  PiArrowLeft,
   PiBooksDuotone,
+  PiClockCounterClockwise,
   PiListBullets,
   PiMagnifyingGlass,
   PiPlus,
   PiSquaresFour,
   PiX,
 } from "react-icons/pi";
+import ActivityList from "../components/ActivityList";
 import ComicRows from "../components/ComicRows";
 import ComicTable from "../components/ComicTable";
 import CoverTile from "../components/CoverTile";
@@ -16,8 +19,8 @@ import CoverMeta from "../components/shelf/CoverMeta";
 import FilterChips from "../components/shelf/FilterChips";
 import { Button, EmptyState } from "../components/ui";
 import { initialOf } from "../lib/letters";
-import { matchesFilter, matchesQuery, newComic, sortComics } from "../lib/shelf";
-import { comicCoverName, quickUpdateComic, useShelf, useShelfImage } from "../lib/store";
+import { collectActivity, matchesFilter, matchesQuery, newComic, sortComics } from "../lib/shelf";
+import { comicCoverName, useShelf, useShelfImage } from "../lib/store";
 import { readJson, writeJson } from "../lib/storage";
 import { useWide } from "../hooks/useWide";
 import ComicEditPage from "./ComicEditPage";
@@ -44,14 +47,19 @@ function ComicTile({ comic, onOpen }) {
 export default function ShelfPage({ ready, onSetup }) {
   const { shelf, loading, error } = useShelf();
   const [editing, setEditingState] = useState(null);
+  const [activity, setActivityState] = useState(false);
   const shelfScroll = useRef(0);
   const setEditing = (value) => {
-    if (value && !editing) shelfScroll.current = window.scrollY;
+    if (value && !editing && !activity) shelfScroll.current = window.scrollY;
     setEditingState(value);
   };
+  const setActivity = (value) => {
+    if (value && !editing) shelfScroll.current = window.scrollY;
+    setActivityState(value);
+  };
   useLayoutEffect(() => {
-    window.scrollTo(0, editing ? 0 : shelfScroll.current);
-  }, [editing]);
+    window.scrollTo(0, editing || activity ? 0 : shelfScroll.current);
+  }, [editing, activity]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [searching, setSearching] = useState(false);
@@ -119,6 +127,30 @@ export default function ShelfPage({ ready, onSetup }) {
     return <ComicEditPage comic={editing} onClose={() => setEditing(null)} />;
   }
 
+  if (activity) {
+    const openFromActivity = (entry) => {
+      const comic = shelf?.comics.find((item) => item.id === entry.comicId);
+      if (comic) setEditing(comic);
+    };
+
+    return (
+      <div>
+        <header className="mb-8 flex h-11 items-center gap-1 desktop:mb-10 desktop:h-10 desktop:gap-2">
+          <button
+            type="button"
+            aria-label="Voltar à estante"
+            onClick={() => setActivity(false)}
+            className={`-ml-2.5 desktop:-ml-2 ${HEADER_BUTTON}`}
+          >
+            <PiArrowLeft />
+          </button>
+          <h1 className="text-2xl font-light tracking-tight text-white">Atividade</h1>
+        </header>
+        <ActivityList entries={collectActivity([shelf])} onOpen={openFromActivity} />
+      </div>
+    );
+  }
+
   if (!shelf) {
     if (loading) return <PageLoader />;
     if (!ready) {
@@ -148,8 +180,6 @@ export default function ShelfPage({ ready, onSetup }) {
     writeJson(VIEW_KEY, next);
   };
 
-  const patchComic = ({ comic }, changes) =>
-    quickUpdateComic(comic, changes).catch((saveError) => window.alert(`Não foi possível salvar. ${saveError.message}`));
 
   const trackTile = (id, element) => {
     if (element) tiles.current.set(id, element);
@@ -195,6 +225,11 @@ export default function ShelfPage({ ready, onSetup }) {
               <PiMagnifyingGlass />
             </button>
           )}
+          {!searching && (
+            <button type="button" aria-label="Atividade" onClick={() => setActivity(true)} className={HEADER_BUTTON}>
+              <PiClockCounterClockwise />
+            </button>
+          )}
           <button
             type="button"
             aria-label={view === "list" ? "Ver capas" : "Ver lista"}
@@ -232,7 +267,6 @@ export default function ShelfPage({ ready, onSetup }) {
             key={filter}
             entries={comics}
             onOpen={({ comic }) => setEditing(comic)}
-            onPatch={patchComic}
             enterDelay={enterDelay}
             letterOf={({ comic }) => initialOf(comic.authors[0])}
             itemRef={(entry, element) => trackTile(entry.comic.id, element)}

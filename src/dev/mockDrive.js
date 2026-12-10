@@ -1,4 +1,4 @@
-import { normalizeComic, rememberSuggestions } from "../lib/shelf";
+import { normalizeComic, recordActivity, rememberSuggestions } from "../lib/shelf";
 import fixture from "./estante.json";
 
 export const MOCK = true;
@@ -53,6 +53,7 @@ export async function saveComic(input) {
   if (index >= 0) shelf.comics[index] = comic;
   else shelf.comics.push(comic);
   rememberSuggestions(shelf, comic);
+  recordActivity(shelf, previous, comic);
   return { result: clone(comic), shelf: commit() };
 }
 
