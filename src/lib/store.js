@@ -126,6 +126,33 @@ export async function saveComic(comic, pendingCover, itemCovers = {}, { onProgre
   return updated.result;
 }
 
+let quickChain = Promise.resolve();
+const quickLatest = new Map();
+
+export function quickUpdateComic(comicId, changes) {
+  const current = store.shelf?.comics.find((item) => item.id === comicId);
+  if (!current) return Promise.reject(new Error("Obra não encontrada."));
+
+  const next = { ...(quickLatest.get(comicId) || current), ...changes };
+  quickLatest.set(comicId, next);
+  setShelf({ ...store.shelf, comics: store.shelf.comics.map((item) => (item.id === comicId ? next : item)) });
+
+  const job = quickChain.then(async () => {
+    const latest = quickLatest.get(comicId);
+    if (!latest) return;
+    quickLatest.delete(comicId);
+    const { shelf } = await drive.saveComic(latest);
+    if (quickLatest.size) setShelf({ ...store.shelf, activity: shelf.activity, suggestions: shelf.suggestions });
+    else setShelf(shelf);
+  });
+  quickChain = job.catch(() => { });
+  return job.catch((error) => {
+    quickLatest.delete(comicId);
+    refreshShelf();
+    throw error;
+  });
+}
+
 export async function deleteComic(comicId) {
   const { shelf } = await drive.deleteComic(comicId);
   setShelf(shelf);

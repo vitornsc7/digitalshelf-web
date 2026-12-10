@@ -60,9 +60,22 @@ function dayLabel(time) {
 
 const timeLabel = (time) => new Date(time).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
-function ActivityRow({ entry, index, onOpen }) {
+function ActivityRow({ entry, index, onOpen, showTitle }) {
   const [Icon, iconClass, action] = describe(entry);
   const animated = index < ENTER_LIMIT;
+
+  if (!showTitle) {
+    return (
+      <li
+        className={`flex items-center gap-4 border-b border-olive-900 py-3 ${animated ? ENTER : ""}`}
+        style={animated ? { animationDelay: `${index * 22}ms` } : undefined}
+      >
+        <Icon className={`shrink-0 text-xl ${iconClass}`} />
+        <span className="min-w-0 flex-1 truncate text-base text-olive-200 first-letter:uppercase">{action}</span>
+        <span className="shrink-0 text-sm tabular-nums text-olive-600">{timeLabel(entry.at)}</span>
+      </li>
+    );
+  }
 
   return (
     <li
@@ -90,7 +103,7 @@ function ActivityRow({ entry, index, onOpen }) {
   );
 }
 
-export default function ActivityList({ entries, onOpen }) {
+export default function ActivityList({ entries, onOpen, showTitle = true, empty }) {
   const [limit, setLimit] = useState(PAGE);
 
   if (!entries.length) {
@@ -99,7 +112,7 @@ export default function ActivityList({ entries, onOpen }) {
         <PiClockCounterClockwise className="mb-4 text-4xl text-olive-600" />
         <h2 className="mb-2 text-xl font-light text-olive-100">Nada por aqui ainda</h2>
         <p className="max-w-sm text-sm text-olive-500">
-          Marque uma obra como lida, dê nota, favorite ou coloque na estante.
+          {empty || "Marque uma obra como lida, dê nota, favorite ou coloque na estante."}
         </p>
       </div>
     );
@@ -121,7 +134,7 @@ export default function ActivityList({ entries, onOpen }) {
           <h2 className="mb-1 text-sm text-olive-500 first-letter:uppercase">{day.label}</h2>
           <ul className="border-t border-olive-900">
             {day.entries.map((entry) => (
-              <ActivityRow key={entry.id} entry={entry} index={index++} onOpen={onOpen} />
+              <ActivityRow key={entry.id} entry={entry} index={index++} onOpen={onOpen} showTitle={showTitle} />
             ))}
           </ul>
         </section>

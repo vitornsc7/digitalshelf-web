@@ -6,7 +6,7 @@ const CHIP =
 const ACTIVE = "text-base-950";
 const IDLE = "text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-olive-100";
 
-export default function FilterChips({ filter, onFilter, options = SHELF_FILTERS }) {
+export default function FilterChips({ filter, onFilter, options = SHELF_FILTERS, compact = false }) {
   const container = useRef(null);
   const chips = useRef(new Map());
   const [pill, setPill] = useState(null);
@@ -41,7 +41,7 @@ export default function FilterChips({ filter, onFilter, options = SHELF_FILTERS 
   return (
     <div
       ref={container}
-      className="no-scrollbar relative -mx-4 mb-5 flex items-center gap-1 overflow-x-auto px-4 desktop:mx-0 desktop:mb-8 desktop:flex-wrap desktop:overflow-visible desktop:px-0"
+      className={`no-scrollbar relative -mx-4 flex items-center gap-1 overflow-x-auto px-4 desktop:mx-0 desktop:flex-wrap desktop:overflow-visible desktop:px-0 ${compact ? "mb-2 desktop:mb-3" : "mb-5 desktop:mb-8"}`}
     >
       {pill && (
         <span

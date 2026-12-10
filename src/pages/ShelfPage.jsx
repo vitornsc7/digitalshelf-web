@@ -10,6 +10,8 @@ import {
   PiX,
 } from "react-icons/pi";
 import ActivityList from "../components/ActivityList";
+import BookCover from "../components/BookCover";
+import ComicView from "../components/ComicView";
 import ComicRows from "../components/ComicRows";
 import ComicTable from "../components/ComicTable";
 import CoverTile from "../components/CoverTile";
@@ -20,7 +22,7 @@ import FilterChips from "../components/shelf/FilterChips";
 import { Button, EmptyState } from "../components/ui";
 import { initialOf } from "../lib/letters";
 import { collectActivity, matchesFilter, matchesQuery, newComic, sortComics } from "../lib/shelf";
-import { comicCoverName, useShelf, useShelfImage } from "../lib/store";
+import { comicCoverName, quickUpdateComic, useShelf, useShelfImage } from "../lib/store";
 import { readJson, writeJson } from "../lib/storage";
 import { useWide } from "../hooks/useWide";
 import ComicEditPage from "./ComicEditPage";
@@ -38,28 +40,49 @@ const enterDelay = (index) => ({ animationDelay: `${Math.min(index, ENTER_MAX_ST
 const HEADER_BUTTON =
   "flex size-11 items-center justify-center rounded-full text-[22px] text-olive-300 outline-none transition-colors active:bg-base-750 desktop:size-10 desktop:text-olive-400 desktop:hover:bg-olive-900/60 desktop:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-300";
 
+function VolumeCover({ item }) {
+  const cover = useShelfImage(item.cover);
+  return <BookCover title={item.title} cover={cover} compact />;
+}
+
 function ComicTile({ comic, onOpen }) {
   const cover = useShelfImage(comicCoverName(comic));
 
   return <CoverTile title={comic.title} cover={cover} meta={<CoverMeta comic={comic} />} onOpen={onOpen} />;
 }
 
+function ComicViewScreen({ comic, ...props }) {
+  const cover = useShelfImage(comicCoverName(comic));
+  return <ComicView key={comic.id} comic={comic} cover={{ cover }} renderVolumeCover={(item) => <VolumeCover item={item} />} {...props} />;
+}
+
 export default function ShelfPage({ ready, onSetup }) {
   const { shelf, loading, error } = useShelf();
   const [editing, setEditingState] = useState(null);
   const [activity, setActivityState] = useState(false);
+  const [viewing, setViewingState] = useState(null);
+  const [viewError, setViewError] = useState("");
   const shelfScroll = useRef(0);
+  const away = Boolean(editing || activity || viewing);
+  const leaveShelf = () => {
+    if (!away) shelfScroll.current = window.scrollY;
+  };
   const setEditing = (value) => {
-    if (value && !editing && !activity) shelfScroll.current = window.scrollY;
+    if (value) leaveShelf();
     setEditingState(value);
   };
   const setActivity = (value) => {
-    if (value && !editing) shelfScroll.current = window.scrollY;
+    if (value) leaveShelf();
     setActivityState(value);
   };
+  const setViewing = (value) => {
+    if (value) leaveShelf();
+    setViewError("");
+    setViewingState(value);
+  };
   useLayoutEffect(() => {
-    window.scrollTo(0, editing || activity ? 0 : shelfScroll.current);
-  }, [editing, activity]);
+    window.scrollTo(0, editing || activity || viewing ? 0 : shelfScroll.current);
+  }, [editing, activity, viewing]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [searching, setSearching] = useState(false);
@@ -127,10 +150,33 @@ export default function ShelfPage({ ready, onSetup }) {
     return <ComicEditPage comic={editing} onClose={() => setEditing(null)} />;
   }
 
+  const viewedComic = viewing && shelf?.comics.find((item) => item.id === viewing);
+  if (viewing && !viewedComic && shelf) setViewingState(null);
+
+  if (viewedComic) {
+    const comicActivity = (Array.isArray(shelf.activity) ? shelf.activity : [])
+      .filter((entry) => entry.comicId === viewedComic.id)
+      .sort((a, b) => b.at - a.at);
+
+    return (
+      <ComicViewScreen
+        comic={viewedComic}
+        activity={comicActivity}
+        editable={ready}
+        error={viewError}
+        onBack={() => setViewing(null)}
+        onEdit={() => setEditing(viewedComic)}
+        onUpdate={(changes) => {
+          setViewError("");
+          quickUpdateComic(viewedComic.id, changes).catch((saveError) => setViewError(saveError.message));
+        }}
+      />
+    );
+  }
+
   if (activity) {
     const openFromActivity = (entry) => {
-      const comic = shelf?.comics.find((item) => item.id === entry.comicId);
-      if (comic) setEditing(comic);
+      if (shelf?.comics.some((item) => item.id === entry.comicId)) setViewing(entry.comicId);
     };
 
     return (
@@ -266,7 +312,7 @@ export default function ShelfPage({ ready, onSetup }) {
           <ComicTable
             key={filter}
             entries={comics}
-            onOpen={({ comic }) => setEditing(comic)}
+            onOpen={({ comic }) => setViewing(comic.id)}
             enterDelay={enterDelay}
             letterOf={({ comic }) => initialOf(comic.authors[0])}
             itemRef={(entry, element) => trackTile(entry.comic.id, element)}
@@ -275,7 +321,7 @@ export default function ShelfPage({ ready, onSetup }) {
           <ComicRows
             key={filter}
             entries={comics}
-            onOpen={({ comic }) => setEditing(comic)}
+            onOpen={({ comic }) => setViewing(comic.id)}
             letterOf={({ comic }) => initialOf(comic.authors[0])}
           />
         )
@@ -292,7 +338,7 @@ export default function ShelfPage({ ready, onSetup }) {
               style={enterDelay(index)}
               ref={(element) => trackTile(comic.id, element)}
             >
-              <ComicTile comic={comic} onOpen={() => setEditing(comic)} />
+              <ComicTile comic={comic} onOpen={() => setViewing(comic.id)} />
             </div>
           ))}
         </div>

@@ -344,9 +344,9 @@ function flagActivity(previous, comic, field) {
       type: field,
       value: Boolean(group[0][field]),
       previous: !group[0][field],
-      count: group.length,
       total: comic.items.length,
-      volumes: group.slice(0, ACTIVITY_VOLUMES).map((item) => item.title),
+      ids: group.map((item) => item.id),
+      names: group.map((item) => item.title),
     }));
 }
 
@@ -367,20 +367,51 @@ export function recordActivity(shelf, previous, comic, now = Date.now()) {
   if (!changes.length) return;
 
   const activity = Array.isArray(shelf.activity) ? [...shelf.activity] : [];
+  const recent = (other, change) =>
+    other.comicId === comic.id && other.type === change.type && now - other.at < ACTIVITY_MERGE_MS;
+
   for (const change of changes) {
-    const entry = { id: crypto.randomUUID(), at: now, comicId: comic.id, title: comic.title, ...change };
-    if (!change.volumes) {
-      const index = activity.findLastIndex(
-        (other) => other.comicId === comic.id && other.type === change.type && !other.volumes && now - other.at < ACTIVITY_MERGE_MS,
-      );
+    const { ids, names, ...rest } = change;
+    const entry = { id: crypto.randomUUID(), at: now, comicId: comic.id, title: comic.title, ...rest };
+
+    if (!ids) {
+      const index = activity.findLastIndex((other) => recent(other, change) && !other.ids);
       if (index >= 0) {
         const first = activity[index];
         activity.splice(index, 1);
         if (first.previous === change.value) continue;
         entry.previous = first.previous;
       }
+      activity.push(entry);
+      continue;
     }
-    activity.push(entry);
+
+    const pending = new Map(ids.map((id, index) => [id, names[index]]));
+    for (let index = activity.length - 1; index >= 0 && pending.size; index--) {
+      const other = activity[index];
+      if (!recent(other, change) || !other.ids || other.value === change.value) continue;
+      const kept = other.ids.map((id, position) => [id, other.volumes[position]]).filter(([id]) => !pending.has(id));
+      if (kept.length === other.ids.length) continue;
+      for (const id of other.ids) pending.delete(id);
+      if (kept.length) {
+        activity[index] = {
+          ...other,
+          ids: kept.map(([id]) => id),
+          volumes: kept.map(([, name]) => name),
+          count: kept.length,
+        };
+      } else {
+        activity.splice(index, 1);
+      }
+    }
+    if (!pending.size) continue;
+
+    activity.push({
+      ...entry,
+      ids: [...pending.keys()],
+      volumes: [...pending.values()].slice(0, ACTIVITY_VOLUMES),
+      count: pending.size,
+    });
   }
   shelf.activity = activity.slice(-ACTIVITY_LIMIT);
 }

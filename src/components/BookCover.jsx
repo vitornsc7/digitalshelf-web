@@ -4,6 +4,9 @@ import { useBlobUrl } from "../hooks/useBlobUrl";
 import { FORMAT_LABELS } from "../lib/formats";
 import { ProgressBar } from "./ui";
 
+const shownCovers = new WeakSet();
+const SETTLE_MS = 80;
+
 function placeholderColor(title = "") {
   let hash = 0;
   for (const char of title) hash = (hash * 31 + char.charCodeAt(0)) | 0;
@@ -19,27 +22,44 @@ export default function BookCover({
   progress,
   finished,
   badge,
+  pending = false,
   compact = false,
   className = "",
 }) {
   const blobUrl = useBlobUrl(cover);
   const [failed, setFailed] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState(null);
   const src = blobUrl || (!failed && coverUrl) || null;
+  const shown = loadedSrc === src || (cover instanceof Blob && shownCovers.has(cover));
+  const shimmering = src ? !shown : pending;
 
   return (
     <div
-      className={`relative aspect-2/3 w-full overflow-hidden rounded-lg bg-base-800 ${className}`}
+      className={`relative aspect-2/3 w-full overflow-hidden rounded-lg bg-base-800 ${shimmering ? "shimmer" : ""} ${className}`}
     >
       {src ? (
         <img
           src={src}
           alt=""
           loading="lazy"
+          decoding="async"
           draggable={false}
+          onLoad={(event) => {
+            const image = event.currentTarget;
+            const loaded = src;
+            image
+              .decode()
+              .catch(() => { })
+              .then(() => new Promise((resolve) => setTimeout(resolve, SETTLE_MS)))
+              .then(() => {
+                if (cover instanceof Blob) shownCovers.add(cover);
+                setLoadedSrc(loaded);
+              });
+          }}
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          className={`h-full w-full object-cover transition-[opacity,scale,filter] duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${shown ? "scale-100 opacity-100 blur-0" : "scale-[1.04] opacity-0 blur-sm"}`}
         />
-      ) : (
+      ) : pending ? null : (
         <div
           className={`flex h-full w-full flex-col justify-between ${compact ? "items-center justify-end p-1" : "p-3"}`}
           style={{ backgroundColor: placeholderColor(title) }}
