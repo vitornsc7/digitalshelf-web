@@ -187,8 +187,7 @@ function FolderSection() {
     <div>
       <SectionTitle>Pasta das obras</SectionTitle>
       <p className="mb-4 max-w-2xl text-sm text-olive-600">
-        A mesma pasta usada no app Android. A estante fica dentro dela, em .digitalshelf/estante.json, e é
-        criada se ainda não existir.
+        A pasta onde ficam configuradas as informações da estante.
       </p>
 
       {!connected ? (
