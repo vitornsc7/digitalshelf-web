@@ -15,7 +15,8 @@ if (!existsSync(source)) {
   process.exit(1);
 }
 
-const buildFile = resolve(desktop, "dist/build.json");
+const releaseBuild = resolve(desktop, "release/build.json");
+const buildFile = existsSync(releaseBuild) ? releaseBuild : resolve(desktop, "dist/build.json");
 const build = existsSync(buildFile) ? JSON.parse(readFileSync(buildFile, "utf8")) : {};
 
 if (!url) copyFileSync(source, resolve(root, "public/DigitalShelf.exe"));

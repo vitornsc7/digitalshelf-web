@@ -40,7 +40,7 @@ export default function CoverTile({ title, subtitle, meta, onOpen, onMenu, ...co
         <BookCover
           title={title}
           {...cover}
-          className="isolate transform-gpu desktop:shadow-black/0 desktop:transition-shadow desktop:duration-300 desktop:group-hover:shadow-2xl desktop:group-hover:shadow-black/35 desktop:group-focus-visible:shadow-2xl desktop:group-focus-visible:shadow-black/35 desktop:light:[box-shadow:0_1px_2px_rgb(70_60_40/0.05)]! desktop:light:group-hover:[box-shadow:0_1px_3px_rgb(70_60_40/0.06),0_10px_20px_-10px_rgb(70_60_40/0.14)]! desktop:light:group-focus-visible:[box-shadow:0_1px_3px_rgb(70_60_40/0.06),0_10px_20px_-10px_rgb(70_60_40/0.14)]!"
+          className="desktop:isolate desktop:transform-gpu desktop:shadow-black/0 desktop:transition-shadow desktop:duration-300 desktop:group-hover:shadow-2xl desktop:group-hover:shadow-black/35 desktop:group-focus-visible:shadow-2xl desktop:group-focus-visible:shadow-black/35 desktop:light:[box-shadow:0_1px_2px_rgb(70_60_40/0.05)]! desktop:light:group-hover:[box-shadow:0_1px_3px_rgb(70_60_40/0.06),0_10px_20px_-10px_rgb(70_60_40/0.14)]! desktop:light:group-focus-visible:[box-shadow:0_1px_3px_rgb(70_60_40/0.06),0_10px_20px_-10px_rgb(70_60_40/0.14)]!"
         />
       </div>
       {meta ? (

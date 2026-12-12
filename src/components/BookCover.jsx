@@ -4,7 +4,6 @@ import { useBlobUrl } from "../hooks/useBlobUrl";
 import { FORMAT_LABELS } from "../lib/formats";
 import { ProgressBar } from "./ui";
 
-const shownCovers = new WeakSet();
 const SETTLE_MS = 80;
 
 function placeholderColor(title = "") {
@@ -30,7 +29,7 @@ export default function BookCover({
   const [failed, setFailed] = useState(false);
   const [loadedSrc, setLoadedSrc] = useState(null);
   const src = blobUrl || (!failed && coverUrl) || null;
-  const shown = loadedSrc === src || (cover instanceof Blob && shownCovers.has(cover));
+  const shown = loadedSrc === src;
   const shimmering = src ? !shown : pending;
 
   return (
@@ -51,13 +50,10 @@ export default function BookCover({
               .decode()
               .catch(() => { })
               .then(() => new Promise((resolve) => setTimeout(resolve, SETTLE_MS)))
-              .then(() => {
-                if (cover instanceof Blob) shownCovers.add(cover);
-                setLoadedSrc(loaded);
-              });
+              .then(() => setLoadedSrc(loaded));
           }}
           onError={() => setFailed(true)}
-          className={`h-full w-full object-cover transition-[opacity,scale,filter] duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${shown ? "scale-100 opacity-100 blur-0" : "scale-[1.04] opacity-0 blur-sm"}`}
+          className={`h-full w-full object-cover transition-[opacity,scale,filter] duration-700 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${shown ? "scale-100 opacity-100 blur-0" : "scale-[1.08] opacity-0 blur-md"}`}
         />
       ) : pending ? null : (
         <div

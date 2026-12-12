@@ -159,6 +159,7 @@ export async function deleteComic(comicId) {
 }
 
 const memoryCovers = new Map();
+const resolvedCovers = new Map();
 
 async function openCoverCache() {
   try {
@@ -181,9 +182,9 @@ export function shelfImageBlob(cover) {
   const promise = (async () => {
     const cache = await openCoverCache();
     const hit = await cache?.match(request);
-    if (hit) return hit.blob();
-    const blob = await drive.fetchShelfCover(cover);
-    cache?.put(request, new Response(blob, { headers: { "Content-Type": "image/jpeg" } })).catch(() => null);
+    const blob = hit ? await hit.blob() : await drive.fetchShelfCover(cover);
+    if (!hit) cache?.put(request, new Response(blob, { headers: { "Content-Type": "image/jpeg" } })).catch(() => null);
+    resolvedCovers.set(request.url, blob);
     return blob;
   })().catch(() => {
     memoryCovers.delete(request.url);
@@ -212,7 +213,9 @@ export function useShelfImage(cover) {
     };
   }, [cover]);
 
-  return cover && loaded.cover === cover ? loaded.blob : null;
+  if (!cover) return null;
+  if (loaded.cover === cover) return loaded.blob;
+  return resolvedCovers.get(coverRequest(cover).url) || undefined;
 }
 
 export function useShelfImageUrls(covers) {

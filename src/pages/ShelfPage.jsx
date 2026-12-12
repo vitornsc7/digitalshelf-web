@@ -42,18 +42,26 @@ const HEADER_BUTTON =
 
 function VolumeCover({ item }) {
   const cover = useShelfImage(item.cover);
-  return <BookCover title={item.title} cover={cover} compact />;
+  return <BookCover title={item.title} cover={cover} pending={cover === undefined} compact />;
 }
 
 function ComicTile({ comic, onOpen }) {
   const cover = useShelfImage(comicCoverName(comic));
 
-  return <CoverTile title={comic.title} cover={cover} meta={<CoverMeta comic={comic} />} onOpen={onOpen} />;
+  return (
+    <CoverTile
+      title={comic.title}
+      cover={cover}
+      pending={cover === undefined}
+      meta={<CoverMeta comic={comic} />}
+      onOpen={onOpen}
+    />
+  );
 }
 
 function ComicViewScreen({ comic, ...props }) {
   const cover = useShelfImage(comicCoverName(comic));
-  return <ComicView key={comic.id} comic={comic} cover={{ cover }} renderVolumeCover={(item) => <VolumeCover item={item} />} {...props} />;
+  return <ComicView key={comic.id} comic={comic} cover={{ cover, pending: cover === undefined }} renderVolumeCover={(item) => <VolumeCover item={item} />} {...props} />;
 }
 
 export default function ShelfPage({ ready, onSetup }) {

@@ -1,4 +1,4 @@
-import { PiStar, PiStarFill } from "react-icons/pi";
+import { PiHeart, PiHeartFill, PiStar, PiStarFill } from "react-icons/pi";
 import { OFF, ON, owned, read } from "./comicState";
 
 export default function CoverMeta({ comic }) {
@@ -15,6 +15,11 @@ export default function CoverMeta({ comic }) {
         )}
       </span>
       <span className="ml-auto flex items-center gap-2 desktop:gap-2.5">
+        {comic.favorite ? (
+          <PiHeartFill aria-label="Favorito" className={ON} />
+        ) : (
+          <PiHeart aria-label="Não favorito" className={OFF} />
+        )}
         <OwnedIcon aria-label={ownedLabel} className={ownedClass} />
         <ReadIcon aria-label={readLabel} className={readClass} />
       </span>
